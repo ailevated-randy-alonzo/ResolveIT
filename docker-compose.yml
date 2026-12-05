@@ -1,0 +1,20 @@
+name: resolveit-v2-local
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run local:setup}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?App database password required}
+    ports:
+      - "127.0.0.1:15439:5432"
+    volumes:
+      - resolveit_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d resolveit"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  resolveit_data:
+

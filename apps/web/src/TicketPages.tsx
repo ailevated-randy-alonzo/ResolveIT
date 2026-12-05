@@ -1,0 +1,977 @@
+﻿import { useEffect, useRef, useState } from "react";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import {
+  Plus,
+  Search,
+  ArrowLeft,
+  MessageSquare,
+  History,
+  LockKeyhole,
+  X,
+} from "lucide-react";
+import {
+  levels,
+  priorities,
+  statuses,
+  statusNames,
+  ticketInput,
+  priority,
+  type Level,
+  type Status,
+} from "../../../packages/shared/src/domain";
+import {
+  api,
+  flags,
+  Header,
+  State,
+  Pager,
+  TicketTable,
+  StatusChip,
+  PriorityChip,
+  Empty,
+  TableSkeleton,
+  DetailSkeleton,
+  useAction,
+  useAccount,
+  useData,
+  time,
+  type Row,
+  type Detail,
+  type Person,
+  type User,
+  type Category,
+} from "./lib";
+
+export function useOptions<T>(path: string | null) {
+  const [out, set] = useState<{ path: string; rows?: T[]; error?: Error }>();
+  useEffect(() => {
+    if (!path) return;
+    const c = new AbortController();
+    async function run(p: string) {
+      const rows: T[] = [];
+      let page = 1;
+      while (!c.signal.aborted) {
+        const res = await api<T[]>(
+          p + (p.includes("?") ? "&" : "?") + "pageSize=100&page=" + page,
+          "GET",
+          undefined,
+          c.signal,
+        );
+        rows.push(...res.data);
+        if (page >= (res.meta?.totalPages ?? 1)) break;
+        page++;
+      }
+      if (!c.signal.aborted) set({ path: p, rows });
+    }
+    run(path).catch((error: Error) => {
+      if (!c.signal.aborted) set({ path, error });
+    });
+    return () => c.abort();
+  }, [path]);
+  return out?.path === path ? out : undefined;
+}
+
+export function Dialog({
+  title,
+  description,
+  dirty = false,
+  close,
+  children,
+}: {
+  title: string;
+  description?: string;
+  dirty?: boolean;
+  close: () => void;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    const previous = document.activeElement as HTMLElement | null;
+    el?.showModal();
+    return () => {
+      el?.close();
+      previous?.focus?.();
+    };
+  }, []);
+
+  const requestClose = () => {
+    if (dirty && !confirmDiscard) {
+      setConfirmDiscard(true);
+      return;
+    }
+    close();
+  };
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="dialog-title"
+      aria-describedby={description ? "dialog-desc" : undefined}
+      onCancel={(e) => {
+        e.preventDefault();
+        requestClose();
+      }}
+    >
+      <div className="dialog-head">
+        <div>
+          <h2 id="dialog-title">{title}</h2>
+          {description && <p id="dialog-desc">{description}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={requestClose}
+          aria-label="Close dialog"
+        >
+          ×
+        </button>
+      </div>
+      {confirmDiscard && (
+        <div className="discard-guard" role="alert">
+          <span>You have unsaved changes. Discard them and close?</span>
+          <div className="actions">
+            <button
+              type="button"
+              className="btn-sm"
+              onClick={() => setConfirmDiscard(false)}
+            >
+              Keep editing
+            </button>
+            <button
+              type="button"
+              className="btn-sm danger-btn"
+              onClick={close}
+            >
+              Discard changes
+            </button>
+          </div>
+        </div>
+      )}
+      {children}
+    </dialog>
+  );
+}
+
+function formatEventKey(key: string) {
+  const labels: Record<string, string> = {
+    status: "Status",
+    resolutionSummary: "Resolution summary",
+    reason: "Reason",
+    assigneeId: "Assignee",
+    priority: "Priority",
+    categoryId: "Category",
+    subject: "Subject",
+  };
+  return labels[key] ?? key;
+}
+
+export function TicketList() {
+  const { user } = useAccount(),
+    [params, setParams] = useSearchParams(),
+    scope = params.get("scope") || "default";
+  const filters = Object.fromEntries(params);
+  const searchText = filters.q || "";
+
+  const result = useData<Row[]>("/tickets?" + params),
+    cats = useOptions<Category>("/categories"),
+    techs = useOptions<User>(
+      user.role === "ADMIN" ? "/users?role=TECHNICIAN" : null,
+    ),
+    act = useAction(),
+    nav = useNavigate();
+
+  const set = (k: string, v: string) => {
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    if (v) next.set(k, v);
+    else next.delete(k);
+    setParams(next, { replace: true });
+  };
+
+  const activeFilterCount = [
+    filters.q,
+    filters.status,
+    filters.priority,
+    filters.categoryId,
+    filters.assigneeId,
+  ].filter(Boolean).length;
+
+  const title =
+    scope === "queue"
+      ? "Unassigned queue"
+      : scope === "archived"
+        ? "Archived tickets"
+        : scope === "mine" || user.role === "REQUESTER"
+          ? "My requests"
+          : user.role === "ADMIN"
+            ? "All tickets"
+            : "My work";
+
+  const returnTo =
+    "/app/tickets" + (params.toString() ? "?" + params.toString() : "");
+
+  return (
+    <>
+      <Header
+        title={title}
+        sub={
+          scope === "queue"
+            ? "Claim an open ticket to begin working on it."
+            : "Search and track service desk requests."
+        }
+        action={
+          <Link className="primary button" to="/app/tickets/new">
+            <Plus />
+            New ticket
+          </Link>
+        }
+      />
+      {act.feedback}
+      <section className="panel">
+        {user.role === "ADMIN" && (
+          <div className="tabs">
+            <Link
+              className={scope !== "archived" ? "selected" : ""}
+              to="/app/tickets"
+            >
+              Current
+            </Link>
+            <Link
+              className={scope === "archived" ? "selected" : ""}
+              to="?scope=archived"
+            >
+              Archived
+            </Link>
+          </div>
+        )}
+        <div className="filters">
+          <label className="search">
+            <Search aria-hidden="true" />
+            <input
+              aria-label="Search tickets"
+              placeholder="Search reference or subject"
+              value={searchText}
+              onChange={(e) => set("q", e.target.value)}
+            />
+            {searchText && (
+              <button
+                type="button"
+                className="search-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  
+                  set("q", "");
+                }}
+              >
+                <X size={15} />
+              </button>
+            )}
+          </label>
+          {scope !== "queue" && (
+            <select
+              aria-label="Filter status"
+              value={filters.status || ""}
+              onChange={(e) => set("status", e.target.value)}
+            >
+              {flags("All statuses", statuses, (s) => statusNames[s])}
+            </select>
+          )}
+          <select
+            aria-label="Filter priority"
+            value={filters.priority || ""}
+            onChange={(e) => set("priority", e.target.value)}
+          >
+            {flags("All priorities", priorities)}
+          </select>
+          <select
+            aria-label="Filter category"
+            value={filters.categoryId || ""}
+            onChange={(e) => set("categoryId", e.target.value)}
+          >
+            <option value="">All categories</option>
+            {cats?.rows?.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          {user.role === "ADMIN" && (
+            <select
+              aria-label="Filter assignee"
+              value={filters.assigneeId || ""}
+              onChange={(e) => set("assigneeId", e.target.value)}
+            >
+              <option value="">All assignees</option>
+              <option value="none">Unassigned</option>
+              {techs?.rows?.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <select
+            aria-label="Sort tickets"
+            value={filters.sort || "newest"}
+            onChange={(e) => set("sort", e.target.value)}
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="priority">Highest priority</option>
+            <option value="updated">Recently updated</option>
+          </select>
+          <button
+            type="button"
+            className="btn-sm"
+            onClick={() => {
+              
+              setParams(scope === "default" ? {} : { scope });
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
+        {(cats?.error || techs?.error) && (
+          <State error={cats?.error || techs?.error} />
+        )}
+        <div className="list-caption">
+          <span>
+            {result.meta
+              ? `${result.meta.total} ${result.meta.total === 1 ? "ticket" : "tickets"}`
+              : "Loading tickets…"}
+          </span>
+          {activeFilterCount > 0 && (
+            <span className="chip OPEN">
+              {activeFilterCount}{" "}
+              {activeFilterCount === 1 ? "filter active" : "filters active"}
+            </span>
+          )}
+        </div>
+        {result.error ? (
+          <State error={result.error} retry={result.refresh} />
+        ) : result.data ? (
+          <TicketTable
+            rows={result.data}
+            queue={scope === "queue"}
+            busy={act.busy}
+            returnTo={returnTo}
+            onClaim={(id) =>
+              void act.run(async () => {
+                await api("/tickets/" + id + "/claim", "POST");
+                nav("/app/tickets/" + id);
+              }, "Ticket claimed.")
+            }
+          />
+        ) : (
+          <TableSkeleton rows={6} />
+        )}
+        <Pager meta={result.meta} set={(p) => set("page", String(p))} />
+      </section>
+    </>
+  );
+}
+
+function TicketForm({
+  ticket,
+  done,
+  onCancel,
+  onDirty,
+}: {
+  ticket?: Detail;
+  done: (id: string) => void;
+  onCancel?: () => void;
+  onDirty?: () => void;
+}) {
+  const cats = useOptions<Category>("/categories"),
+    act = useAction(),
+    [impact, setImpact] = useState<Level>(ticket?.impact ?? "MEDIUM"),
+    [urgency, setUrgency] = useState<Level>(ticket?.urgency ?? "MEDIUM");
+
+  return (
+    <form
+      onChange={() => onDirty?.()}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fields = Object.fromEntries(new FormData(e.currentTarget));
+        void act.run(
+          async () => {
+            const data = ticketInput.parse(fields);
+            if (ticket) {
+              await api("/tickets/" + ticket.id, "PATCH", {
+                ...data,
+                version: ticket.version,
+              });
+              done(ticket.id);
+            } else {
+              done((await api<Row>("/tickets", "POST", data)).data.id);
+            }
+          },
+          ticket ? "Ticket updated." : "Ticket submitted.",
+        );
+      }}
+    >
+      {act.feedback}
+      <label>
+        Subject
+        <input
+          name="subject"
+          required
+          minLength={5}
+          maxLength={150}
+          defaultValue={ticket?.subject}
+          placeholder="Summarize the issue"
+        />
+      </label>
+      <label>
+        Category
+        <select
+          key={cats?.rows ? "ready" : "loading"}
+          name="categoryId"
+          defaultValue={ticket?.categoryId || ""}
+          required
+        >
+          <option value="">Select category</option>
+          {ticket && !cats?.rows?.some((c) => c.id === ticket.categoryId) && (
+            <option value={ticket.categoryId}>{ticket.category.name}</option>
+          )}
+          {cats?.rows?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {cats?.error && <State error={cats.error} />}
+      <label>
+        Description
+        <textarea
+          name="description"
+          required
+          minLength={10}
+          maxLength={5000}
+          rows={5}
+          defaultValue={ticket?.description}
+          placeholder="What happened, and what were you trying to do?"
+        />
+      </label>
+      <div className="two">
+        <label>
+          Impact
+          <select
+            name="impact"
+            value={impact}
+            onChange={(e) => {
+              setImpact(e.target.value as Level);
+              onDirty?.();
+            }}
+          >
+            {levels.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Urgency
+          <select
+            name="urgency"
+            value={urgency}
+            onChange={(e) => {
+              setUrgency(e.target.value as Level);
+              onDirty?.();
+            }}
+          >
+            {levels.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="priority-preview">
+        <span>Calculated priority</span>
+        <PriorityChip value={priority(impact, urgency)} />
+      </div>
+      <div className={ticket ? "dialog-actions" : "actions"}>
+        {ticket && onCancel && (
+          <button type="button" onClick={onCancel} disabled={act.busy}>
+            Cancel
+          </button>
+        )}
+        <button className="primary" disabled={act.busy || !cats?.rows}>
+          {ticket ? "Save changes" : "Submit ticket"}
+        </button>
+        {!ticket && (
+          <Link className="button" to="/app/tickets">
+            Cancel
+          </Link>
+        )}
+      </div>
+    </form>
+  );
+}
+
+export function NewTicket() {
+  const nav = useNavigate();
+  return (
+    <>
+      <Link className="back" to="/app/tickets">
+        <ArrowLeft />
+        Tickets
+      </Link>
+      <Header
+        title="New ticket"
+        sub="Tell the service desk what you need help with."
+      />
+      <section className="panel form-panel">
+        <TicketForm done={(id) => nav("/app/tickets/" + id)} />
+      </section>
+    </>
+  );
+}
+
+type Comment = {
+  id: string;
+  author: Person;
+  body: string;
+  visibility: "PUBLIC" | "INTERNAL";
+  createdAt: string;
+};
+type TicketEvent = {
+  id: string;
+  actor: Person;
+  eventType: string;
+  oldValue: Record<string, unknown> | null;
+  newValue: Record<string, unknown> | null;
+  createdAt: string;
+};
+
+function Conversation({ t }: { t: Detail }) {
+  const [tab, setTab] = useState("Conversation"),
+    [pg, setPg] = useState(1),
+    history = tab === "Timeline",
+    internal = tab === "Internal notes",
+    [body, setBody] = useState(""),
+    act = useAction();
+
+  const url = "/tickets/" + t.id,
+    comments = useData<Comment[]>(
+      history
+        ? null
+        : url +
+            "/comments?page=" +
+            pg +
+            "&visibility=" +
+            (internal ? "INTERNAL" : "PUBLIC"),
+    ),
+    events = useData<TicketEvent[]>(
+      history ? url + "/events?page=" + pg : null,
+    ),
+    current = history ? events : comments;
+
+  return (
+    <section className="panel">
+      <div className="tabs">
+        {(t.permissions.internal
+          ? ["Conversation", "Internal notes", "Timeline"]
+          : ["Conversation", "Timeline"]
+        ).map((name) => (
+          <button
+            type="button"
+            key={name}
+            disabled={act.busy}
+            className={tab === name ? "selected" : ""}
+            onClick={() => {
+              setTab(name);
+              setPg(1);
+              setBody("");
+            }}
+          >
+            {name === "Timeline" ? (
+              <History aria-hidden="true" />
+            ) : name === "Conversation" ? (
+              <MessageSquare aria-hidden="true" />
+            ) : (
+              <LockKeyhole aria-hidden="true" />
+            )}
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="pad">
+        {act.feedback}
+        {current.error ? (
+          <State error={current.error} retry={current.refresh} />
+        ) : !current.data ? (
+          <TableSkeleton rows={3} />
+        ) : history ? (
+          events.data?.length ? (
+            events.data.map((e) => (
+              <article className="entry" key={e.id}>
+                <div className="entry-head">
+                  <strong>{e.eventType}</strong>
+                  <small>
+                    {e.actor.name} · {time(e.createdAt)}
+                  </small>
+                </div>
+                {e.newValue && (
+                  <dl className="event-values">
+                    {Object.entries(e.newValue).map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{formatEventKey(k)}</dt>
+                        <dd>
+                          {k === "status" &&
+                          typeof v === "string" &&
+                          v in statusNames
+                            ? statusNames[v as Status]
+                            : String(v ?? "Unassigned")}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </article>
+            ))
+          ) : (
+            <Empty title="No activity recorded yet" />
+          )
+        ) : comments.data?.length ? (
+          comments.data.map((c) => (
+            <article className="entry" key={c.id}>
+              <div className="entry-head">
+                <strong>{c.author.name}</strong>
+                <small>{time(c.createdAt)}</small>
+              </div>
+              <p>{c.body}</p>
+            </article>
+          ))
+        ) : (
+          <Empty title={internal ? "No internal notes yet" : "No replies yet"}>
+            {internal
+              ? "Staff-only troubleshooting notes are hidden from requesters."
+              : "Messages exchanged with the requester appear here."}
+          </Empty>
+        )}
+        <Pager meta={current.meta} set={setPg} />
+        {!history && t.status !== "CLOSED" && !t.archivedAt && (
+          <form
+            style={{ marginTop: 14 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void act.run(
+                async () => {
+                  await api(url + "/comments", "POST", {
+                    body,
+                    visibility: internal ? "INTERNAL" : "PUBLIC",
+                  });
+                  setBody("");
+                  setPg(1);
+                  comments.refresh();
+                },
+                internal ? "Internal note saved." : "Reply posted.",
+              );
+            }}
+          >
+            <label>
+              {internal ? "Staff-only note" : "Public reply"}
+              <textarea
+                required
+                disabled={act.busy}
+                maxLength={3000}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                rows={3}
+                placeholder={
+                  internal
+                    ? "Record internal troubleshooting context for staff…"
+                    : "Write an update for the requester…"
+                }
+              />
+            </label>
+            <button className="primary" disabled={act.busy || !body.trim()}>
+              {internal ? "Add note" : "Post reply"}
+            </button>
+          </form>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function TicketDetail() {
+  const { id } = useParams(),
+    loc = useLocation(),
+    r = useData<Detail>("/tickets/" + id),
+    { user } = useAccount(),
+    [mode, set] = useState(""),
+    [next, setNext] = useState<Status>("OPEN"),
+    [dirty, setDirty] = useState(false),
+    act = useAction();
+
+  const techs = useOptions<User>(
+    mode === "Assign technician" ? "/users?role=TECHNICIAN&active=true" : null,
+  );
+
+  if (r.error) return <State error={r.error} retry={r.refresh} />;
+  if (!r.data) return <DetailSkeleton />;
+
+  const t = r.data,
+    url = "/tickets/" + t.id;
+
+  const returnTo =
+    (loc.state as { from?: string } | null)?.from || "/app/tickets";
+
+  const closeDialog = () => {
+    set("");
+    setDirty(false);
+    act.clear();
+  };
+
+  const complete = () => {
+    closeDialog();
+    r.refresh();
+  };
+
+  const eligibleTechs =
+    techs?.rows?.filter((u) => u.id !== t.requesterId) ?? [];
+  const noEligibleTechs = Boolean(techs?.rows && eligibleTechs.length === 0);
+
+  return (
+    <>
+      <Link className="back" to={returnTo}>
+        <ArrowLeft />
+        Tickets
+      </Link>
+      <div className="detail-ref">
+        {t.reference}
+        {t.archivedAt ? " · Archived" : ""}
+      </div>
+      <Header title={t.subject} />
+      <div className="detail-grid">
+        <div>
+          <section className="panel pad">
+            <div className="chips">
+              <StatusChip value={t.status} />
+              <PriorityChip value={t.priority} />
+            </div>
+            <h2>Description</h2>
+            <p className="prose">{t.description}</p>
+            {t.resolutionSummary && (
+              <div className="resolution">
+                <h3>Resolution</h3>
+                <p>{t.resolutionSummary}</p>
+              </div>
+            )}
+          </section>
+          <Conversation t={t} />
+        </div>
+        <aside>
+          <section className="panel pad">
+            <h2>Ticket details</h2>
+            <dl className="metadata">
+              {Object.entries({
+                Requester: t.requester.name,
+                Assignee: t.assignee?.name ?? "Unassigned",
+                Category: t.category.name,
+                Impact: t.impact,
+                Urgency: t.urgency,
+                Created: time(t.createdAt),
+              }).map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>
+                    {k === "Assignee" && !t.assignee ? (
+                      <span className="unassigned-pill">Unassigned</span>
+                    ) : (
+                      v
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="vertical-actions">
+              {t.permissions.edit && (
+                <button type="button" onClick={() => set("Edit ticket")}>
+                  Edit ticket
+                </button>
+              )}
+              {user.role === "ADMIN" &&
+                !t.archivedAt &&
+                t.status !== "CLOSED" && (
+                  <button
+                    type="button"
+                    onClick={() => set("Assign technician")}
+                  >
+                    Assign technician
+                  </button>
+                )}
+              {t.permissions.transitions.map((s) => (
+                <button
+                  type="button"
+                  key={s}
+                  className={s === "RESOLVED" ? "primary" : undefined}
+                  onClick={() => {
+                    setNext(s);
+                    set("Change status");
+                  }}
+                >
+                  {s === "IN_PROGRESS" && t.status === "RESOLVED"
+                    ? "Reopen ticket"
+                    : "Move to " + statusNames[s]}
+                </button>
+              ))}
+              {user.role === "ADMIN" && t.status === "CLOSED" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    set(t.archivedAt ? "Restore ticket" : "Archive ticket")
+                  }
+                >
+                  {t.archivedAt ? "Restore ticket" : "Archive ticket"}
+                </button>
+              )}
+            </div>
+          </section>
+        </aside>
+      </div>
+      {mode && (
+        <Dialog
+          title={mode}
+          description={
+            mode === "Assign technician"
+              ? "Select an active technician who is not the requester."
+              : mode === "Change status"
+                ? `Update ticket status from ${statusNames[t.status]} to ${statusNames[next]}.`
+                : undefined
+          }
+          dirty={dirty}
+          close={closeDialog}
+        >
+          {mode === "Edit ticket" ? (
+            <TicketForm
+              ticket={t}
+              done={complete}
+              onCancel={closeDialog}
+              onDirty={() => setDirty(true)}
+            />
+          ) : (
+            <form
+              onChange={() => setDirty(true)}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const fields = Object.fromEntries(
+                  new FormData(e.currentTarget),
+                );
+                void act.run(async () => {
+                  if (mode === "Assign technician") {
+                    await api(url + "/assignment", "PATCH", {
+                      assigneeId: fields.assigneeId || null,
+                      version: t.version,
+                    });
+                  } else if (mode === "Change status") {
+                    await api(url + "/transition", "POST", {
+                      ...fields,
+                      status: next,
+                      version: t.version,
+                    });
+                  } else {
+                    await api(
+                      url + (t.archivedAt ? "/restore" : "/archive"),
+                      "POST",
+                      { version: t.version },
+                    );
+                  }
+                  complete();
+                });
+              }}
+            >
+              {act.feedback}
+              {mode === "Assign technician" ? (
+                <>
+                  {noEligibleTechs && (
+                    <div className="warning-banner" role="status">
+                      No eligible active technicians are currently available to
+                      assign this ticket.
+                    </div>
+                  )}
+                  <label>
+                    Technician
+                    <select
+                      key={techs?.rows ? "ready" : "loading"}
+                      required={t.status !== "OPEN"}
+                      disabled={noEligibleTechs && t.status !== "OPEN"}
+                      name="assigneeId"
+                      defaultValue={t.assigneeId ?? ""}
+                    >
+                      {t.status === "OPEN" && (
+                        <option value="">Unassigned</option>
+                      )}
+                      {eligibleTechs.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.name}
+                        </option>
+                      ))}
+                    </select>
+                    {techs?.error?.message && (
+                      <small className="muted">{techs.error.message}</small>
+                    )}
+                  </label>
+                </>
+              ) : mode === "Change status" ? (
+                <>
+                  <p>
+                    {statusNames[t.status]} → {statusNames[next]}
+                  </p>
+                  {(next === "PENDING" ||
+                    (next === "IN_PROGRESS" && t.status === "RESOLVED") ||
+                    next === "RESOLVED") && (
+                    <label>
+                      {next === "RESOLVED" ? "Resolution summary" : "Reason"}
+                      <textarea
+                        name={
+                          next === "RESOLVED" ? "resolutionSummary" : "reason"
+                        }
+                        required
+                        maxLength={3000}
+                        rows={4}
+                      />
+                    </label>
+                  )}
+                </>
+              ) : (
+                <p>
+                  {t.archivedAt
+                    ? "Restore this ticket to the closed-ticket list?"
+                    : "Archive this closed ticket? Its history will be retained."}
+                </p>
+              )}
+              <div className="dialog-actions">
+                <button type="button" onClick={closeDialog} disabled={act.busy}>
+                  Cancel
+                </button>
+                <button
+                  className="primary"
+                  disabled={
+                    act.busy ||
+                    (mode === "Assign technician" &&
+                      (!techs?.rows ||
+                        (noEligibleTechs && t.status !== "OPEN")))
+                  }
+                >
+                  Confirm
+                </button>
+              </div>
+            </form>
+          )}
+        </Dialog>
+      )}
+    </>
+  );
+}
+
