@@ -1,4 +1,4 @@
-﻿import AxeBuilder from "@axe-core/playwright";
+import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "@playwright/test";
 
 const pass = process.env.DEMO_PASSWORD!;
@@ -92,4 +92,3 @@ test("v2.0 knowledge base and account settings pass automated axe WCAG AA rules"
     ).toEqual([]);
   }
 });
-

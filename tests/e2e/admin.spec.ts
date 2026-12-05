@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 test("Administrator manages categories, filters users and tickets, updates profile and reads notifications", async ({
   page,
@@ -88,4 +88,3 @@ test("Administrator manages categories, filters users and tickets, updates profi
     page.getByRole("cell", { name: "Category updated", exact: true }).first(),
   ).toBeVisible();
 });
-

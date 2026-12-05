@@ -1,4 +1,4 @@
-﻿@tailwind utilities;
+@tailwind utilities;
 
 :root {
   /* Typography */
@@ -2613,4 +2613,3 @@ pre {
     overflow-wrap: anywhere;
   }
 }
-

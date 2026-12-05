@@ -10,3 +10,4 @@
 *.yaml text eol=lf
 *.sql text eol=lf
 *.prisma text eol=lf
+.env.example text eol=lf

@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Link,
   useLocation,
@@ -267,7 +267,7 @@ export function TicketList() {
                 className="search-clear"
                 aria-label="Clear search"
                 onClick={() => {
-                  
+
                   set("q", "");
                 }}
               >
@@ -332,7 +332,7 @@ export function TicketList() {
             type="button"
             className="btn-sm"
             onClick={() => {
-              
+
               setParams(scope === "default" ? {} : { scope });
             }}
           >
@@ -974,4 +974,3 @@ export function TicketDetail() {
     </>
   );
 }
-

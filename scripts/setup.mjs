@@ -24,4 +24,3 @@ writeFileSync(
 console.log(
   "Generated private local settings. Existing settings are never overwritten.",
 );
-
