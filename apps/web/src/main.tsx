@@ -84,6 +84,7 @@ function Workspace({
     drawer = useRef<HTMLDialogElement>(null),
     menuTrigger = useRef<HTMLButtonElement>(null),
     accountMenuRef = useRef<HTMLDivElement>(null),
+    accountTrigger = useRef<HTMLButtonElement>(null),
     act = useAction(),
     role = user.role;
 
@@ -145,7 +146,10 @@ function Workspace({
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setAccountOpen(false);
+      if (e.key === "Escape") {
+        setAccountOpen(false);
+        accountTrigger.current?.focus();
+      }
     };
     document.addEventListener("mousedown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -235,6 +239,7 @@ function Workspace({
             key={to}
             className={active ? "nav-active" : ""}
             aria-current={active ? "page" : undefined}
+            aria-label={showBadge ? `${itemLabel} (${unread} unread)` : itemLabel}
             title={collapsed ? itemLabel : undefined}
             to={to}
           >
@@ -254,8 +259,9 @@ function Workspace({
   const side = (
     <>
       <div className="brand-row">
-        <Brand />
+        <Link to="/app/dashboard" className="workspace-brand-link" aria-label="ResolveIT service overview"><Brand /></Link>
       </div>
+      <div className="workspace-role-context"><span className="workspace-role-icon"><BriefcaseBusiness size={17} aria-hidden="true"/></span><div><strong>{userRoles[role]}</strong><small>Service desk workspace</small></div></div>
       <nav aria-label="Workspace navigation">
         {links("Workspace", main)}
         {role === "ADMIN" && links("Administration", admin)}
@@ -349,7 +355,7 @@ function Workspace({
   })();
 
   return (
-    <div className={"shell" + (collapsed ? " sidebar-collapsed" : "")}>
+    <div className={"shell operations-workspace" + (collapsed ? " sidebar-collapsed" : "")}>
       <a className="skip" href="#content">
         Skip to content
       </a>
@@ -378,6 +384,7 @@ function Workspace({
             className="menu-button"
             onClick={() => drawer.current?.showModal()}
             aria-label="Open menu"
+            aria-haspopup="dialog"
           >
             <Menu />
           </button>
@@ -445,6 +452,7 @@ function Workspace({
               <button
                 type="button"
                 className="profile-trigger"
+                ref={accountTrigger}
                 aria-label="Account menu"
                 aria-haspopup="menu"
                 aria-expanded={accountOpen}

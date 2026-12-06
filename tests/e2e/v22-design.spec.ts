@@ -553,3 +553,31 @@ test("portfolio case study and private inquiry draft are functional", async({pag
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
+
+
+test("operations workspace preserves metric links, accessible navigation and daily counts",async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("admin@resolveit.example");
+  await page.getByLabel("Password",{exact:true}).fill(process.env.DEMO_PASSWORD!);
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Service overview"})).toBeVisible();
+  await expect(page.locator(".operations-scope")).toHaveText("All active records");
+  await expect(page.locator('.console-stats [data-metric="open"]')).toHaveAttribute("href","/app/tickets?status=OPEN_WORK");
+  await page.getByText("View daily counts (accessible summary)",{exact:true}).click();
+  await expect(page.getByRole("table",{name:"Daily ticket counts in UTC"}).locator("tbody tr")).toHaveCount(7);
+  await page.getByRole("button",{name:"Collapse sidebar"}).click();
+  await expect(page.getByRole("navigation",{name:"Workspace navigation"}).getByRole("link",{name:"All tickets",exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Find a workspace page"}).click();
+  await page.getByRole("textbox",{name:"Filter workspace pages"}).fill("Audit log");
+  await page.getByRole("textbox",{name:"Filter workspace pages"}).press("Enter");
+  await expect(page).toHaveURL(/\/app\/admin\/audit$/);
+  await page.getByRole("button",{name:"Expand sidebar"}).click();
+  await page.getByRole("button",{name:"Account menu"}).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button",{name:"Account menu"})).toBeFocused();
+  for(const width of [320,390,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});
