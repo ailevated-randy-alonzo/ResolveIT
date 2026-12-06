@@ -81,7 +81,24 @@ test("v2.2 scroll reveal respects reduced motion and keeps content visible", asy
   await page.goto("/");
   const card = page.locator(".landing-feature").first();
   await expect(card).toHaveCSS("opacity", "1");
-  await expect(card.locator(".landing-feature-copy")).toHaveCSS("translate", "none");
+  await expect(card.locator(".landing-feature-copy")).toHaveCSS("transform", "none");
   await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await expect(card).toHaveCSS("opacity", "1");
+});
+
+test("v2.2 premium landing animates the hero and product visualization", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const hero = page.locator(".landing-hero-copy");
+  await expect(hero).toHaveAttribute("data-reveal-state", "shown");
+  await expect(hero.locator("h1")).toHaveCSS("animation-delay", "0.09s, 0.09s");
+  const preview = page.locator("#product-preview");
+  await preview.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(preview).toHaveAttribute("data-reveal-state", "shown");
+  await expect(preview.locator(".lp-chart-trace")).toHaveCSS("animation-name", "lp-chart-draw");
+  await expect(page.locator(".landing-header")).toHaveCSS("position", "sticky");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(preview).not.toHaveAttribute("data-reveal-state", /.+/);
+  await expect(preview).toHaveCSS("opacity", "1");
 });

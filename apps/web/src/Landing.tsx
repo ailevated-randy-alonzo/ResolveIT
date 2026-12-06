@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useScrollReveal } from "./useScrollReveal";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CheckCheck, ClipboardList,
-  Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity,
+  Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity, ArrowDown,
 } from "lucide-react";
 import { Brand } from "./lib";
 import { ThemeToggle } from "./theme";
@@ -23,7 +23,7 @@ const roles = [
 
 function ProductPreview() {
   return (
-    <figure className="landing-preview" data-scroll-reveal="">
+    <figure id="product-preview" className="landing-preview" data-scroll-reveal="preview">
       <div className="lp-window" aria-hidden="true">
         <div className="lp-window-top">
           <div className="lp-window-dots"><i /><i /><i /></div>
@@ -54,7 +54,7 @@ function ProductPreview() {
                 <svg viewBox="0 0 340 124" preserveAspectRatio="none" role="presentation">
                   {[12, 36, 60, 84, 108].map(y => <path key={y} d={`M0 ${y} H340`} stroke="#353c49" strokeDasharray="3 4" />)}
                   <path d="M0 95 L56 69 L112 85 L168 42 L224 60 L280 18 L340 44 V108 H0 Z" fill="#2563eb" opacity=".22" />
-                  <path d="M0 95 L56 69 L112 85 L168 42 L224 60 L280 18 L340 44" fill="none" stroke="#80b5ff" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
+                  <path className="lp-chart-trace" pathLength={1} d="M0 95 L56 69 L112 85 L168 42 L224 60 L280 18 L340 44" fill="none" stroke="#80b5ff" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
                 </svg>
                 <div className="lp-days"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
               </div>
@@ -100,6 +100,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
     <div className="landing">
       <a className="skip" href="#landing-main">Skip to content</a>
       <header className="landing-header">
+        <div className="landing-scroll-progress" aria-hidden="true" />
         <div className="landing-wrap landing-nav">
           <Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link>
           <nav aria-label="Product navigation" className="landing-links"><a href="#product">Product</a><a href="#features">Capabilities</a><a href="#teams">For your team</a></nav>
@@ -108,25 +109,26 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
       </header>
       <main ref={content} id="landing-main" tabIndex={-1}>
         <section className="landing-hero landing-wrap" id="product">
-          <div className="landing-hero-copy" data-scroll-reveal="">
+          <div className="landing-hero-copy" data-scroll-reveal="hero">
             <span className="landing-kicker"><span /> THE IT SERVICE OPERATIONS WORKSPACE</span>
             <h1>Resolve issues.<br/><em>Move work forward.</em></h1>
             <p>Bring tickets, people and knowledge into one focused workspace. From the first request to the final resolution, give IT support a clearer way to work.</p>
             <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#features">Explore the platform<ArrowUpRight aria-hidden="true" /></a></div>
           </div>
+          <a className="landing-scroll-cue" href="#product-preview"><ArrowDown size={15} aria-hidden="true" /> Explore the workspace</a>
           <ProductPreview />
           <div className="landing-trust" data-scroll-reveal="" role="group" aria-label="Platform capabilities"><span><Ticket aria-hidden="true" /> End-to-end ticket management</span><span><LayoutDashboard aria-hidden="true" /> Operational visibility</span><span><ShieldCheck aria-hidden="true" /> Role-based access</span></div>
         </section>
         <section id="features" className="landing-section landing-wrap">
           <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">01 / THE PLATFORM</span><h2>Everything your service desk needs.<br/>Nothing in its way.</h2><p>Purpose-built tools for the everyday work of IT support.</p></div>
-          <div className="landing-feature-grid">{features.map(({ icon: Icon, title, text }, i) => <article className="landing-feature" data-scroll-reveal="" key={title}><div className="landing-feature-copy"><div className="landing-icon"><Icon aria-hidden="true" /></div><h3>{title}</h3><p>{text}</p></div><CapabilityVisual index={i}/></article>)}</div>
+          <div className="landing-feature-grid">{features.map(({ icon: Icon, title, text }, i) => <article className="landing-feature" data-scroll-reveal="card" key={title}><div className="landing-feature-copy"><div className="landing-icon"><Icon aria-hidden="true" /></div><h3>{title}</h3><p>{text}</p></div><CapabilityVisual index={i}/></article>)}</div>
           <p className="site-caption">Illustrative feature previews · Example records</p>
         </section>
         <section id="teams" className="landing-section landing-wrap">
           <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">02 / THE PEOPLE</span><h2>One workspace.<br/>Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
-          <div className="landing-role-grid">{roles.map(({ icon: Icon, title, text }, i) => <article className="landing-role" data-scroll-reveal="" key={title}><span className="landing-role-number">0{i + 1} / ROLE</span><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p></article>)}</div>
+          <div className="landing-role-grid">{roles.map(({ icon: Icon, title, text }, i) => <article className="landing-role" data-scroll-reveal="card" key={title}><span className="landing-role-number">0{i + 1} / ROLE</span><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p></article>)}</div>
         </section>
-        <section className="landing-wrap landing-bottom" data-scroll-reveal=""><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Report. Resolve. Restore.</h2><p>A more focused way to manage the work that keeps IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
+        <section className="landing-wrap landing-bottom" data-scroll-reveal="closing"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Report. Resolve. Restore.</h2><p>A more focused way to manage the work that keeps IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
       </main>
       <footer className="landing-footer"><div className="landing-wrap"><Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link><span>IT service operations · ResolveIT</span><Link to={destination}>{action}<ArrowUpRight aria-hidden="true" /></Link></div></footer>
     </div>

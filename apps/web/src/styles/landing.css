@@ -295,55 +295,143 @@ main#content h2 { font-weight: 640; }
   .site-timeline span { font-size: 9px; }
 }
 
-/* Public-site motion: replay on viewport entry; keep layout boxes stationary. */
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes landing-reveal-fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
+/* Signature landing composition. All motion is scoped to the public site. */
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--site-bg);
+  background: color-mix(in srgb, var(--site-bg) 90%, transparent);
+  backdrop-filter: blur(18px);
+}
+.landing #product, .landing #product-preview, .landing #features, .landing #teams {
+  scroll-margin-top: 94px;
+}
+.landing-scroll-progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--lp-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+.landing-scroll-cue {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 8px;
+  color: var(--site-muted);
+  font-size: 12px;
+  margin-top: 24px;
+  min-height: 36px;
+}
+.landing-scroll-cue svg { color: var(--lp-accent); }
+.landing-scroll-cue:hover { color: var(--lp-accent); text-underline-offset: 4px; }
+.landing-preview { margin-top: 20px; }
+.landing-feature, .landing-role {
+  position: relative;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.landing-feature:hover, .landing-role:hover {
+  border-color: var(--primary-border);
+  box-shadow: 0 12px 30px rgb(15 23 42 / .08);
+}
+.landing-bottom {
+  background: radial-gradient(ellipse at 100% 0%, var(--lp-glow), transparent 65%), var(--site-panel);
+}
+@media (max-width: 700px) {
+  .landing #product, .landing #product-preview, .landing #features, .landing #teams {
+    scroll-margin-top: 128px;
   }
+  .landing-scroll-cue { margin-top: 16px; }
+}
+
+/* Reveal on entering the actual viewport from either direction. The measured
+   outer boxes never move: only their contents animate. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) { scroll-behavior: smooth; }
+  @supports (animation-timeline: scroll()) {
+    .landing-scroll-progress {
+      animation: lp-reading-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes lp-reading-progress { to { transform: scaleX(1); } }
+  }
+  @keyframes landing-reveal-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes landing-reveal-rise {
-    from { translate: 0 36px; }
-    to { translate: 0 0; }
+    from { transform: translateY(var(--reveal-distance, 38px)); }
+    to { transform: translateY(0); }
+  }
+  @keyframes lp-preview-enter {
+    from { transform: translateY(48px) scale(.965); }
+    to { transform: translateY(0) scale(1); }
+  }
+  @keyframes lp-chart-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes lp-bar-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
   .landing [data-scroll-reveal] {
-    --reveal-duration: 950ms;
+    --reveal-duration: 880ms;
     --reveal-ease: cubic-bezier(.22, 1, .36, 1);
     --reveal-delay: 0ms;
+    --reveal-distance: 38px;
   }
   .landing [data-scroll-reveal][data-reveal-state="waiting"] {
     opacity: 0;
-    animation: none;
-  }
-  .landing [data-scroll-reveal][data-reveal-state="waiting"] > * {
-    translate: 0 36px;
     animation: none;
   }
   .landing [data-scroll-reveal][data-reveal-state="shown"] {
     animation: landing-reveal-fade var(--reveal-duration) var(--reveal-ease) var(--reveal-delay) both;
   }
   .landing [data-scroll-reveal][data-reveal-state="shown"] > * {
-    animation: landing-reveal-rise var(--reveal-duration) var(--reveal-ease) var(--reveal-delay) both;
+    animation: landing-reveal-rise var(--reveal-duration) var(--reveal-ease) var(--reveal-delay) backwards;
   }
+  /* Hero typography arrives in sequence, not as one fading rectangle. */
+  .landing [data-scroll-reveal="hero"][data-reveal-state="shown"] {
+    animation: none;
+  }
+  .landing [data-scroll-reveal="hero"][data-reveal-state="shown"] > * {
+    animation: landing-reveal-fade 740ms var(--reveal-ease) var(--hero-delay, 0ms) backwards,
+      landing-reveal-rise 900ms var(--reveal-ease) var(--hero-delay, 0ms) backwards;
+  }
+  .landing-hero-copy > h1 { --hero-delay: 90ms; }
+  .landing-hero-copy > p { --hero-delay: 180ms; }
+  .landing-hero-copy > .landing-cta { --hero-delay: 270ms; }
+  .landing [data-scroll-reveal="preview"][data-reveal-state="shown"] > .lp-window {
+    animation: lp-preview-enter 1050ms var(--reveal-ease) backwards;
+  }
+  .landing-preview[data-reveal-state="shown"] .lp-chart-trace {
+    stroke-dasharray: 1;
+    animation: lp-chart-draw 1300ms ease-out 300ms backwards;
+  }
+  .landing-preview[data-reveal-state="shown"] .lp-bar > i > span {
+    transform-origin: left;
+    animation: lp-bar-grow 950ms var(--reveal-ease) 320ms backwards;
+  }
+  .landing-section-head { --reveal-distance: 28px; }
   .landing-feature-grid > [data-scroll-reveal]:nth-child(even),
   .landing-role-grid > [data-scroll-reveal]:nth-child(2) {
-    --reveal-delay: 120ms;
+    --reveal-delay: 110ms;
   }
-  .landing-role-grid > [data-scroll-reveal]:nth-child(3) {
-    --reveal-delay: 240ms;
-  }
+  .landing-role-grid > [data-scroll-reveal]:nth-child(3) { --reveal-delay: 220ms; }
+  /* A focused action must always be immediately visible. */
   .landing [data-scroll-reveal]:focus-within,
   .landing [data-scroll-reveal]:focus-within > * {
     opacity: 1;
-    translate: none;
+    transform: none;
     animation: none;
   }
   @media (max-width: 700px) {
     .landing [data-scroll-reveal] {
-      --reveal-duration: 700ms;
+      --reveal-duration: 650ms;
+      --reveal-distance: 22px;
     }
     .landing .landing-feature-grid > [data-scroll-reveal],
-    .landing .landing-role-grid > [data-scroll-reveal] {
-      --reveal-delay: 0ms;
-    }
+    .landing .landing-role-grid > [data-scroll-reveal] { --reveal-delay: 0ms; }
   }
 }
