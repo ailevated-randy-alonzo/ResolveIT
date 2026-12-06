@@ -2622,3 +2622,109 @@ pre {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* ResolveIT v2.1 design system refinement */
+
+:root {
+  --focus-ring: var(--primary);
+  --focus-ring-inverse: #93c5fd;
+}
+
+:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.sidebar :focus-visible,
+.drawer :focus-visible,
+.auth-art :focus-visible {
+  outline-color: var(--focus-ring-inverse);
+}
+
+/* Administrative record details */
+
+.tablewrap td details {
+  max-width: 100%;
+  margin-top: var(--space-1);
+  color: var(--secondary);
+}
+
+.tablewrap td summary {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tablewrap td summary:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.tablewrap td details small {
+  padding: var(--space-1) 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.tablewrap td pre {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Consistent dropdown alignment */
+
+.account-dropdown {
+  max-width: calc(100vw - 24px);
+}
+
+.account-dropdown a,
+.account-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Consistent filter layout */
+
+.filters {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filters > * {
+  min-width: 0;
+}
+
+.filters button {
+  white-space: nowrap;
+}
+
+/* Responsive administrative content */
+
+@media (max-width: 767px) {
+  .filters select {
+    min-height: 44px;
+  }
+
+  .filters button {
+    min-height: 44px;
+  }
+
+  .account-dropdown {
+    width: min(248px, calc(100vw - 24px));
+  }
+
+  .tablewrap td details small {
+    max-width: 220px;
+  }
+
+  .identity-cell small {
+    overflow-wrap: anywhere;
+  }
+}
