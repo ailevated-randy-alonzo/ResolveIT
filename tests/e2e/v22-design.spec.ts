@@ -434,3 +434,15 @@ test("cinematic journey follows native scroll and remains manually operable", as
   await expect(journey.locator(".journey-record")).toContainText("Ticket submitted");
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test("cinematic metric values and navigation indicator remain available with motion disabled", async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  const preview=page.locator("#product-preview");
+  await expect(preview.locator(".metric-visual")).toHaveText(["128","34","12","82"]);
+  const nav=page.getByRole("navigation",{name:"Product navigation"});
+  await nav.getByRole("link",{name:"Capabilities",exact:true}).click();
+  await expect(nav).toHaveAttribute("data-indicator","on");
+  await expect(nav.locator(".cinematic-nav-indicator")).toHaveCSS("opacity","1");
+});

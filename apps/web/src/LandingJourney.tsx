@@ -54,11 +54,13 @@ export function LandingJourney() {
       wide.removeEventListener("change",configure);
     };
   },[]);
-  function select(index:number) {
+  function select(index:number, fromChapter = false) {
     setStep(index);
     if(scrollDriven) {
       const card=root.current?.querySelector<HTMLElement>(`[data-journey-chapter="${index}"]`);
       card?.scrollIntoView({block:"center",behavior:"smooth"});
+    } else if(fromChapter) {
+      root.current?.querySelector(".journey-visual")?.scrollIntoView({block:"nearest",behavior:"auto"});
     }
   }
   return <section ref={root} id="how-it-works" className="landing-section landing-wrap cinematic-journey" data-scroll-driven={scrollDriven}>
@@ -81,7 +83,7 @@ export function LandingJourney() {
         <p className="journey-caption">{scrollDriven?"Scroll to follow the incident, or choose a stage.":"Choose a stage to follow the incident."} · No live records</p>
       </div>
       <div className="journey-chapters">{chapters.map(({title,role,text,icon:Icon},index)=><article className="journey-chapter" key={title} data-journey-chapter={index} data-active={index===step}>
-        <div className="journey-chapter-icon"><Icon size={23} aria-hidden="true"/></div><div><span className="journey-step-label">0{index+1} / {role}</span><h3>{title}</h3><p>{text}</p><button type="button" onClick={()=>select(index)} aria-pressed={index===step}>Explore this stage <ArrowRight size={15} aria-hidden="true"/></button></div>
+        <div className="journey-chapter-icon"><Icon size={23} aria-hidden="true"/></div><div><span className="journey-step-label">0{index+1} / {role}</span><h3>{title}</h3><p>{text}</p><button type="button" onClick={()=>select(index,true)} aria-pressed={index===step}>Explore this stage <ArrowRight size={15} aria-hidden="true"/></button></div>
       </article>)}</div>
     </div>
     <a className="journey-next" href="#simulation">Try the complete workflow sandbox <ArrowRight size={17} aria-hidden="true"/></a>

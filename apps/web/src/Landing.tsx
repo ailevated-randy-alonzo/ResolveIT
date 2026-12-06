@@ -12,6 +12,7 @@ import { Brand, type User } from "./lib";
 import { ThemeToggle } from "./theme";
 import { PriorityLab, LandingFAQ, DeveloperProfiles, ClientInquiry } from "./LandingLab";
 import { LandingJourney } from "./LandingJourney";
+import { MotionMetric, useNavigationIndicator } from "./LandingMotion";
 
 const features = [
   { icon: Ticket, title: "Every ticket, accounted for", text: "Track requests from submission to closure. Prioritize incidents, assign technicians and keep conversations in context." },
@@ -95,10 +96,10 @@ function ProductPreview() {
             {mode === "overview" ? <>
             <div className="lp-console-title"><strong>Service overview</strong><span>Last 7 days · UTC</span></div>
             <div className="lp-metrics">
-              <div><span>Total tickets</span><b>128</b><small>All statuses</small></div>
-              <div><span>Open work</span><b>34</b><small>27% of total</small></div>
-              <div><span>Pending</span><b>12</b><small>9% of total</small></div>
-              <div><span>Completed</span><b>82</b><small>64% of total</small></div>
+              <div><span>Total tickets</span><MotionMetric value={128} /><small>All statuses</small></div>
+              <div><span>Open work</span><MotionMetric value={34} /><small>27% of total</small></div>
+              <div><span>Pending</span><MotionMetric value={12} /><small>9% of total</small></div>
+              <div><span>Completed</span><MotionMetric value={82} /><small>64% of total</small></div>
             </div>
             <div className="lp-visuals">
               <div className="lp-graph"><strong>Ticket activity</strong>
@@ -235,6 +236,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
   const content = useRef<HTMLElement>(null);
   const progress = useScrollProgress();
   const activeSection = useLandingNavigation(content);
+  const navIndicator = useNavigationIndicator(activeSection);
   const [particleMotion, setParticleMotion] = useState<ParticleMotion>(() => {
     try {
       const value = localStorage.getItem("resolveit.particle-motion");
@@ -263,7 +265,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
         <div className="landing-scroll-track" aria-hidden="true"><div ref={progress} className="landing-scroll-progress" /></div>
         <div className="landing-wrap landing-nav">
           <Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link>
-          <nav aria-label="Product navigation" className="landing-links">{[
+          <nav ref={navIndicator} aria-label="Product navigation" className="landing-links"><span className="cinematic-nav-indicator" aria-hidden="true"/>{[
             ["product-preview", "Product"], ["features", "Capabilities"], ["how-it-works", "How it works"], ["simulation", "Try demo"], ["teams", "For your team"], ["faq", "FAQ"], ["contact", "Contact"],
           ].map(([id,label]) => <a key={id} href={"#" + id} aria-current={activeSection === id ? "location" : undefined}>{label}</a>)}</nav>
           <div className="landing-actions"><ThemeToggle /><Link className="landing-signin" to={destination}>{action}<ArrowUpRight aria-hidden="true" /></Link>{!signedIn && <Link className="button primary landing-start" to="/register">Get started<ArrowRight aria-hidden="true" /></Link>}</div>
