@@ -208,3 +208,25 @@ test("v2.2 footer links and optional particle motion work with reduced motion", 
   await footer.getByRole("link", { name: "Back to top" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
 });
+
+test("v2.2 editorial product tour switches real illustrative views and FAQ is keyboard accessible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const tour = page.getByRole("group", { name: "Product preview view" });
+  await tour.getByRole("button", { name: "Ticket queue" }).click();
+  await expect(tour.getByRole("button", { name: "Ticket queue" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".lp-sample-row")).toHaveCount(3);
+  await tour.getByRole("button", { name: "Knowledge base" }).click();
+  await expect(page.locator(".lp-sample-guides > div")).toHaveCount(3);
+  await tour.getByRole("button", { name: "Overview" }).click();
+  await expect(page.locator(".lp-metrics > div")).toHaveCount(4);
+  const question = page.locator("#faq summary").first();
+  await question.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#faq details").first()).toHaveAttribute("open", "");
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
