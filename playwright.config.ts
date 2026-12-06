@@ -12,7 +12,8 @@ export default defineConfig({
       ? { channel: process.env.PLAYWRIGHT_CHANNEL }
       : {}),
     viewport: { width: 1440, height: 980 },
-    trace: "off",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   webServer: {
     command: "node dist/server/apps/api/src/server.js",

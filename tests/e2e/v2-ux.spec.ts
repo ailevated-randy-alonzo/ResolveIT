@@ -199,10 +199,8 @@ test("v2.1 dashboard activity chart displays accurate daily counts", async ({
   await login(page, "admin");
 
   await expect(
-    page.getByText("Tickets created per day (13 in period)", {
-      exact: true,
-    }),
-  ).toBeVisible();
+    page.locator(".activity-context strong"),
+  ).toHaveText("13");
 
   const chart = page.locator(".chart");
 
@@ -240,14 +238,13 @@ test("v2.1 dashboard activity chart displays accurate daily counts", async ({
     })
     .click();
 
-  const rows = page.locator(".chart-table > div");
+  const rows = page.getByRole("table", { name: "Daily ticket counts in UTC" }).locator("tbody tr");
 
   await expect(rows).toHaveCount(7);
 
   for (let i = 0; i < counts.length; i++) {
-    await expect(rows.nth(i)).toHaveText(
-      `Dec ${i + 1}: ${counts[i]}`,
-    );
+    await expect(rows.nth(i).getByRole("rowheader")).toHaveText(`Dec ${i + 1}`);
+    await expect(rows.nth(i).getByRole("cell")).toHaveText(String(counts[i]));
   }
 
   await expect(page.locator(".chart-empty")).toHaveCount(0);
@@ -272,10 +269,8 @@ test("v2.1 dashboard handles zero activity on mobile", async ({
   await login(page, "admin");
 
   await expect(
-    page.getByText("Tickets created per day (0 in period)", {
-      exact: true,
-    }),
-  ).toBeVisible();
+    page.locator(".activity-context strong"),
+  ).toHaveText("0");
 
   await expect(
     page.getByText("No tickets were created during this period.", {
@@ -293,14 +288,13 @@ test("v2.1 dashboard handles zero activity on mobile", async ({
     })
     .click();
 
-  const rows = page.locator(".chart-table > div");
+  const rows = page.getByRole("table", { name: "Daily ticket counts in UTC" }).locator("tbody tr");
 
   await expect(rows).toHaveCount(7);
 
   for (let i = 0; i < 7; i++) {
-    await expect(rows.nth(i)).toHaveText(
-      `Dec ${i + 1}: 0`,
-    );
+    await expect(rows.nth(i).getByRole("rowheader")).toHaveText(`Dec ${i + 1}`);
+    await expect(rows.nth(i).getByRole("cell")).toHaveText("0");
   }
 
   await expect.poll(

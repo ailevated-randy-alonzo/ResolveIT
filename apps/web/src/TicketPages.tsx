@@ -13,11 +13,23 @@ import {
   MessageSquare,
   History,
   LockKeyhole,
+  Pencil,
+  UserRound,
+  ArrowRight,
+  Archive,
+  ArchiveRestore,
+  List,
+  AlignJustify,
+  RotateCcw,
+  ShieldCheck,
+  CheckCircle2,
+  BookOpen,
   X,
 } from "lucide-react";
 import {
   levels,
   priorities,
+  priorityNames,
   statuses,
   statusNames,
   ticketInput,
@@ -180,6 +192,7 @@ export function TicketList() {
     scope = params.get("scope") || "default";
   const filters = Object.fromEntries(params);
   const searchText = filters.q || "";
+  const [density, setDensity] = useState<"compact" | "comfortable">("compact");
 
   const result = useData<Row[]>("/tickets?" + params),
     cats = useOptions<Category>("/categories"),
@@ -197,13 +210,17 @@ export function TicketList() {
     setParams(next, { replace: true });
   };
 
-  const activeFilterCount = [
-    filters.q,
-    filters.status,
-    filters.priority,
-    filters.categoryId,
-    filters.assigneeId,
-  ].filter(Boolean).length;
+  const activeFilters = [
+    { key: "q", value: filters.q, label: "Search: " + searchText },
+    { key: "status", value: filters.status, label: "Status: " + (filters.status === "OPEN_WORK" ? "Open work" : filters.status === "COMPLETED" ? "Resolved or closed" : statusNames[filters.status as Status] || filters.status) },
+    { key: "priority", value: filters.priority, label: "Priority: " + (priorities.includes(filters.priority as typeof priorities[number]) ? filters.priority + " " + priorityNames[filters.priority as typeof priorities[number]] : filters.priority) },
+    { key: "categoryId", value: filters.categoryId, label: "Category: " + (cats?.rows?.find(c=>c.id===filters.categoryId)?.name || "Selected category") },
+    { key: "assigneeId", value: filters.assigneeId, label: "Assignee: " + (filters.assigneeId === "none" ? "Unassigned" : techs?.rows?.find(u=>u.id===filters.assigneeId)?.name || "Selected assignee") },
+  ].filter(item=>Boolean(item.value));
+  const clearFilters = () => setParams(scope === "default" ? {} : { scope });
+  const meta = result.meta;
+  const firstRecord = meta && meta.total > 0 ? (meta.page - 1) * meta.pageSize + 1 : 0;
+  const lastRecord = meta ? Math.min(meta.page * meta.pageSize, meta.total) : 0;
 
   const title =
     scope === "queue"
@@ -236,24 +253,31 @@ export function TicketList() {
         }
       />
       {act.feedback}
-      <section className="panel">
-        {user.role === "ADMIN" && (
+      <section className="panel ticket-workspace" data-density={density} aria-label="Ticket management">
+        <div className="ticket-view-toolbar">
+        {user.role === "ADMIN" ? (
           <div className="tabs">
             <Link
               className={scope !== "archived" ? "selected" : ""}
+              aria-current={scope !== "archived" ? "page" : undefined}
               to="/app/tickets"
             >
               Current
             </Link>
             <Link
               className={scope === "archived" ? "selected" : ""}
+              aria-current={scope === "archived" ? "page" : undefined}
               to="?scope=archived"
             >
               Archived
             </Link>
           </div>
-        )}
-        <div className="filters">
+        ) : <span className="ticket-view-label">{scope === "queue" ? "Available to claim" : "Your ticket workspace"}</span>}
+        <div className="ticket-density" role="group" aria-label="Ticket row density">
+          <button type="button" aria-label="Compact rows" title="Compact rows" aria-pressed={density==="compact"} onClick={()=>setDensity("compact")}><AlignJustify size={16} aria-hidden="true"/></button>
+          <button type="button" aria-label="Comfortable rows" title="Comfortable rows" aria-pressed={density==="comfortable"} onClick={()=>setDensity("comfortable")}><List size={16} aria-hidden="true"/></button>
+        </div></div>
+        <div className="filters ticket-filters" role="group" aria-label="Search and filter tickets">
           <label className="search">
             <Search aria-hidden="true" />
             <input
@@ -294,7 +318,7 @@ export function TicketList() {
             value={filters.priority || ""}
             onChange={(e) => set("priority", e.target.value)}
           >
-            {flags("All priorities", priorities)}
+            {flags("All priorities", priorities, p=>p + " " + priorityNames[p])}
           </select>
           <select
             aria-label="Filter category"
@@ -336,35 +360,25 @@ export function TicketList() {
           <button
             type="button"
             className="btn-sm"
-            onClick={() => {
-
-              setParams(scope === "default" ? {} : { scope });
-            }}
+            onClick={clearFilters}
           >
-            Clear filters
+            <RotateCcw size={14} aria-hidden="true"/> Clear filters
           </button>
         </div>
         {(cats?.error || techs?.error) && (
           <State error={cats?.error || techs?.error} />
         )}
-        <div className="list-caption">
-          <span>
-            {result.meta
-              ? `${result.meta.total} ${result.meta.total === 1 ? "ticket" : "tickets"}`
-              : "Loading tickets…"}
-          </span>
-          {activeFilterCount > 0 && (
-            <span className="chip OPEN">
-              {activeFilterCount}{" "}
-              {activeFilterCount === 1 ? "filter active" : "filters active"}
-            </span>
-          )}
+        {activeFilters.length > 0 && <div className="ticket-active-filters" role="group" aria-label="Active ticket filters"><strong>Active filters</strong>{activeFilters.map(item=><button key={item.key} type="button" aria-label={"Remove " + item.label} onClick={()=>set(item.key,"")}><span>{item.label}</span><X size={14} aria-hidden="true"/></button>)}</div>}
+        <div className="list-caption ticket-results">
+          <span role="status">{meta ? <><strong>{meta.total} {meta.total === 1 ? "ticket" : "tickets"}</strong>{meta.total > 0 && <span className="ticket-result-range"> · Showing {firstRecord}–{lastRecord}</span>}</> : result.error ? "Unable to load tickets" : "Loading tickets…"}</span>
+          <span className="ticket-view-scope">{scope === "archived" ? "Archived records" : scope === "queue" ? "Unassigned open requests" : "Current records"}</span>
         </div>
         {result.error ? (
           <State error={result.error} retry={result.refresh} />
         ) : result.data ? (
           <TicketTable
             rows={result.data}
+            filtered={activeFilters.length > 0}
             queue={scope === "queue"}
             busy={act.busy}
             returnTo={returnTo}
@@ -472,6 +486,7 @@ function TicketForm({
           Impact
           <select
             name="impact"
+            aria-label="Impact"
             value={impact}
             onChange={(e) => {
               setImpact(e.target.value as Level);
@@ -487,6 +502,7 @@ function TicketForm({
           Urgency
           <select
             name="urgency"
+            aria-label="Urgency"
             value={urgency}
             onChange={(e) => {
               setUrgency(e.target.value as Level);
@@ -500,7 +516,7 @@ function TicketForm({
         </label>
       </div>
       <div className="priority-preview">
-        <span>Calculated priority</span>
+        <div><strong>Calculated priority</strong><small>Based on impact and urgency</small></div>
         <PriorityChip value={priority(impact, urgency)} />
       </div>
       <div className={ticket ? "dialog-actions" : "actions"}>
@@ -534,9 +550,18 @@ export function NewTicket() {
         title="New ticket"
         sub="Tell the service desk what you need help with."
       />
-      <section className="panel form-panel">
-        <TicketForm done={(id) => nav("/app/tickets/" + id)} />
-      </section>
+      <div className="guided-form-layout">
+        <section className="panel form-panel guided-form">
+          <div className="form-section-title"><MessageSquare aria-hidden="true"/><div><h2>Request information</h2><p>Describe the issue and its effect on your work.</p></div></div>
+          <TicketForm done={(id) => nav("/app/tickets/" + id)} />
+        </section>
+        <aside className="panel guided-form-aside" aria-label="Ticket submission guidance">
+          <div className="guidance-heading"><BookOpen aria-hidden="true"/><h2>Write a useful request</h2></div>
+          <ol className="guidance-steps"><li><strong>Describe the symptoms</strong><span>Include the affected application or device, error message and what you expected.</span></li><li><strong>Set the impact and urgency</strong><span>Impact describes who is affected; urgency describes how quickly help is needed.</span></li><li><strong>Review and submit</strong><span>The priority is calculated from both selections. You can track the request after submitting.</span></li></ol>
+          <div className="guidance-note"><ShieldCheck size={17} aria-hidden="true"/><span>Never include passwords, private keys or other confidential credentials.</span></div>
+          <Link className="guidance-link" to="/app/knowledge">Explore troubleshooting guides <ArrowRight size={15} aria-hidden="true"/></Link>
+        </aside>
+      </div>
     </>
   );
 }
@@ -581,7 +606,7 @@ function Conversation({ t }: { t: Detail }) {
     current = history ? events : comments;
 
   return (
-    <section className={"panel incident-conversation" + (internal ? " internal-notes" : "")}>
+    <section className={"panel incident-conversation" + (internal ? " internal-notes" : "")} aria-label="Ticket communication" data-view={history?"timeline":internal?"internal":"public"}>
       <div className="tabs">
         {(t.permissions.internal
           ? ["Conversation", "Internal notes", "Timeline"]
@@ -592,6 +617,7 @@ function Conversation({ t }: { t: Detail }) {
             key={name}
             disabled={act.busy}
             className={tab === name ? "selected" : ""}
+            aria-pressed={tab === name}
             onClick={() => {
               setTab(name);
               setPg(1);
@@ -610,7 +636,9 @@ function Conversation({ t }: { t: Detail }) {
         ))}
       </div>
       <div className="pad">
+        <div className="conversation-heading"><h2>{history ? "Ticket activity" : internal ? "Staff discussion" : "Public conversation"}</h2><span>{current.meta ? `${current.meta.total} ${history?"events":internal?"notes":"replies"}` : "Ticket history"}</span></div>
         {act.feedback}
+        {internal && <p className="conversation-privacy"><LockKeyhole size={15} aria-hidden="true" /> Internal notes are visible to authorized support staff only.</p>}
         {current.error ? (
           <State error={current.error} retry={current.refresh} />
         ) : !current.data ? (
@@ -666,7 +694,7 @@ function Conversation({ t }: { t: Detail }) {
         <Pager meta={current.meta} set={setPg} />
         {!history && t.status !== "CLOSED" && !t.archivedAt && (
           <form
-            style={{ marginTop: 14 }}
+            className="incident-composer"
             onSubmit={(e) => {
               e.preventDefault();
               void act.run(
@@ -699,9 +727,8 @@ function Conversation({ t }: { t: Detail }) {
                 }
               />
             </label>
-            <button className="primary" disabled={act.busy || !body.trim()}>
-              {internal ? "Add note" : "Post reply"}
-            </button>
+            <div className="composer-meta"><p className="reply-visibility">{internal ? "This note is not shared with the requester." : "This reply is visible to the requester and authorized support staff."}</p><span>{body.length} / 3000</span></div>
+            <div className="composer-actions"><button className="primary" disabled={act.busy || !body.trim()}>{internal ? "Add note" : "Post reply"}<ArrowRight size={15} aria-hidden="true"/></button></div>
           </form>
         )}
       </div>
@@ -753,11 +780,10 @@ export function TicketDetail() {
         <ArrowLeft />
         Tickets
       </Link>
-      <div className="detail-ref">
-        {t.reference}
-        {t.archivedAt ? " · Archived" : ""}
-      </div>
+      <div className="incident-reference-line"><span className="detail-ref">{t.reference}</span>{t.archivedAt && <span className="incident-archived"><Archive size={14} aria-hidden="true"/> Archived</span>}</div>
       <Header title={t.subject} />
+      {t.archivedAt && <div className="incident-readonly"><Archive size={19} aria-hidden="true"/><div><strong>Archived record</strong><p>This ticket is retained for reference. Its conversation and history are read-only.</p></div></div>}
+      {!t.archivedAt && t.status==="CLOSED" && <div className="incident-readonly incident-closed"><CheckCircle2 size={19} aria-hidden="true"/><div><strong>Closed ticket</strong><p>This request is closed. Its conversation remains available for reference.</p></div></div>}
       <section className="panel incident-summary" aria-label="Incident summary">
         <div><small>Status</small><StatusChip value={t.status} /></div>
         <div><small>Priority</small><PriorityChip value={t.priority} /></div>
@@ -802,9 +828,10 @@ export function TicketDetail() {
             </dl>
             <div className="vertical-actions">
               <h3>Available actions</h3>
+              {!t.permissions.edit && !t.permissions.transitions.length && !(user.role==="ADMIN" && ((!t.archivedAt && t.status!=="CLOSED") || t.status==="CLOSED")) && <p className="no-incident-actions">No actions are available for your role in this state.</p>}
               {t.permissions.edit && (
                 <button type="button" onClick={() => set("Edit ticket")}>
-                  Edit ticket
+                  <Pencil size={15} aria-hidden="true" /> Edit ticket
                 </button>
               )}
               {user.role === "ADMIN" &&
@@ -814,7 +841,7 @@ export function TicketDetail() {
                     type="button"
                     onClick={() => set("Assign technician")}
                   >
-                    Assign technician
+                    <UserRound size={15} aria-hidden="true" /> Assign technician
                   </button>
                 )}
               {t.permissions.transitions.map((s) => (
@@ -827,6 +854,7 @@ export function TicketDetail() {
                     set("Change status");
                   }}
                 >
+                  <ArrowRight size={15} aria-hidden="true" />
                   {s === "IN_PROGRESS" && t.status === "RESOLVED"
                     ? "Reopen ticket"
                     : "Move to " + statusNames[s]}
@@ -840,6 +868,7 @@ export function TicketDetail() {
                     set(t.archivedAt ? "Restore ticket" : "Archive ticket")
                   }
                 >
+                  {t.archivedAt ? <ArchiveRestore size={15} aria-hidden="true" /> : <Archive size={15} aria-hidden="true" />}
                   {t.archivedAt ? "Restore ticket" : "Archive ticket"}
                 </button>
               )}

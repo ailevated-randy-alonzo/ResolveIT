@@ -46,7 +46,9 @@ function renderInline(text: string): React.ReactNode {
   });
 }
 
-function ArticleContent({ body }: { body: string }) {
+function articleHeading(line: string) { return line.trim().match(/^(#{2,3})\s+(.+)$/); }
+
+function ArticleContent({ body, prefix = "guide" }: { body: string; prefix?: string }) {
   const lines = body.split(/\r?\n/);
   const blocks: React.ReactNode[] = [];
   let i = 0;
@@ -57,20 +59,17 @@ function ArticleContent({ body }: { body: string }) {
       i++;
       continue;
     }
-    if (raw.startsWith("### ")) {
-      blocks.push(<h3 key={i}>{renderInline(raw.slice(4))}</h3>);
+    const heading = articleHeading(raw);
+    if (heading) {
+      const Tag = heading[1].length === 3 ? "h3" : "h2";
+      blocks.push(<Tag key={i} id={prefix+"-section-"+i} tabIndex={-1}>{renderInline(heading[2])}</Tag>);
       i++;
       continue;
     }
-    if (raw.startsWith("## ")) {
-      blocks.push(<h2 key={i}>{renderInline(raw.slice(3))}</h2>);
-      i++;
-      continue;
-    }
-    if (raw.startsWith("> ")) {
+    if (/^>\s+/.test(raw)) {
       const noteLines: string[] = [];
-      while (i < lines.length && lines[i].trim().startsWith("> ")) {
-        noteLines.push(lines[i].trim().slice(2));
+      while (i < lines.length && /^>\s+/.test(lines[i].trim())) {
+        noteLines.push(lines[i].trim().replace(/^>\s+/, ""));
         i++;
       }
       blocks.push(
@@ -119,6 +118,7 @@ function ArticleContent({ body }: { body: string }) {
       para.push(lines[i].trim());
       i++;
     }
+    if (!para.length) { para.push(raw); i++; }
     blocks.push(<p key={"p-" + i}>{renderInline(para.join(" "))}</p>);
   }
 
@@ -185,13 +185,14 @@ export function Knowledge() {
           )
         }
       />
-      <section className="panel">
+      <section className="panel knowledge-search-panel">
         {user.role !== "REQUESTER" && (
           <div className="tabs">
             {(["published", "drafts"] as const).map((s) => (
               <button
                 type="button"
                 className={scope === s ? "selected" : ""}
+                aria-pressed={scope===s}
                 key={s}
                 onClick={() => setParam("scope", s === "published" ? "" : s)}
               >
@@ -250,6 +251,7 @@ export function Knowledge() {
         </div>
         {cats?.error && <State error={cats.error} />}
       </section>
+      <div className="knowledge-results"><strong>{scope==="drafts"?"Draft articles":"Published guides"}</strong><span role="status">{r.meta ? `${r.meta.total} ${r.meta.total===1?"article":"articles"}` : r.error?"Unable to load articles":"Loading articles…"}</span></div>
       {r.error ? (
         <State error={r.error} retry={r.refresh} />
       ) : !r.data ? (
@@ -308,6 +310,7 @@ export function ArticlePage() {
   if (!r.data) return <ArticleSkeleton />;
 
   const a = r.data,
+    headings = a.body.split(/\r?\n/).flatMap((line,i)=>{const match=articleHeading(line);return match?[{id:"guide-section-"+i,label:match[2],depth:match[1].length}]:[];}),
     can =
       user.role === "ADMIN" ||
       (user.role === "TECHNICIAN" && a.authorId === user.id);
@@ -355,7 +358,8 @@ export function ArticlePage() {
           )
         }
       />
-      <article className="panel pad">
+      <div className={"knowledge-reading-layout"+(headings.length?" has-outline":"")}>
+      <article className="panel pad knowledge-reader">
         <div className="article-meta-bar">
           <span className={"chip " + a.status}>
             <i aria-hidden="true" />
@@ -368,6 +372,8 @@ export function ArticlePage() {
         </div>
         <ArticleContent body={a.body} />
       </article>
+      {headings.length>0 && <nav className="panel article-outline" aria-label="In this article"><strong>In this article</strong>{headings.map(h=><button key={h.id} type="button" data-depth={h.depth} onClick={()=>{const el=document.getElementById(h.id);el?.focus({preventScroll:true});el?.scrollIntoView({block:"start"});}}>{h.label}</button>)}</nav>}
+      </div>
       {a.status === "PUBLISHED" && (
         <aside className="support-cta" aria-label="Need more help">
           <div>
@@ -457,7 +463,8 @@ export function ArticleEditor() {
     { user } = useAccount(),
     cats = useOptions<Category>("/categories"),
     nav = useNavigate(),
-    act = useAction();
+    act = useAction(),
+    [bodyDraft, setBodyDraft] = useState<string | null>(null);
 
   if (user.role === "REQUESTER")
     return (
@@ -485,7 +492,9 @@ export function ArticleEditor() {
         title={id ? "Edit draft" : "New knowledge article"}
         sub="Save a draft before publishing it to the workspace."
       />
-      <section className="panel form-panel">
+      <div className="guided-form-layout article-editor-layout">
+      <section className="panel form-panel guided-form">
+        <div className="form-section-title"><BookOpen aria-hidden="true"/><div><h2>Article content</h2><p>Write a structured guide and review its formatting before saving.</p></div></div>
         {act.feedback}
         <form
           onSubmit={(e) => {
@@ -537,17 +546,16 @@ export function ArticleEditor() {
             Article body
             <textarea
               name="body"
+              aria-label="Article body"
               rows={12}
               minLength={20}
               maxLength={20000}
               required
-              defaultValue={a?.body}
+              value={bodyDraft ?? a?.body ?? ""}
+              onChange={e=>setBodyDraft(e.target.value)}
               placeholder="Include symptoms, troubleshooting steps, verification, and escalation guidance…"
             />
-            <span className="field-hint">
-              Supports ## section headings, - bullet lists, 1. numbered steps,
-              and &gt; callout notes. HTML tags are rendered as plain text.
-            </span>
+            <span className="editor-body-meta"><span className="field-hint">Supports headings, lists and callouts. HTML is rendered as plain text.</span><span>{(bodyDraft ?? a?.body ?? "").length} / 20000</span></span>
           </label>
           <div className="actions">
             <button className="primary" disabled={act.busy || !cats?.rows}>
@@ -562,6 +570,13 @@ export function ArticleEditor() {
           </div>
         </form>
       </section>
+      <aside className="panel guided-form-aside article-editor-preview" aria-label="Article writing guidance">
+        <div className="guidance-heading"><BookOpen aria-hidden="true"/><h2>Writing a guide</h2></div>
+        <p>Use clear headings and numbered instructions so readers can follow a troubleshooting process.</p>
+        <div className="format-examples"><code>## Symptoms</code><code>## Troubleshooting steps</code><code>1. First action</code><code>&gt; Important note</code></div>
+        <details className="editor-preview" open><summary>Live preview</summary>{(bodyDraft ?? a?.body ?? "").trim()?<ArticleContent body={bodyDraft ?? a?.body ?? ""} prefix="preview"/>:<p className="muted">Your formatted article appears here as you type.</p>}</details>
+      </aside>
+      </div>
     </>
   );
 }

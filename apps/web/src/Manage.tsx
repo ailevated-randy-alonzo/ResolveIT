@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Search, Bell, ShieldCheck, X } from "lucide-react";
+import { Plus, Search, Bell, ShieldCheck, X, Users, Tags, ClipboardList, CheckCircle2, UserRound, LockKeyhole } from "lucide-react";
 import {
   roles,
   userRoles,
@@ -126,8 +126,9 @@ export function Admin({
           )
         }
       />
-      <section className="panel">
-        <div className="filters">
+      <section className="panel management-console" aria-label={title} data-section={section}>
+        <div className="management-heading">{section==="users"?<Users aria-hidden="true"/>:section==="categories"?<Tags aria-hidden="true"/>:<ClipboardList aria-hidden="true"/>}<div><strong>{section==="users"?"Workspace access":section==="categories"?"Service classification":"Administrative history"}</strong><span>{section==="users"?"Review roles and account availability.":section==="categories"?"Manage the categories used in requests and guides.":"Review recorded actions and expand details when needed."}</span></div></div>
+        <div className="filters" role="group" aria-label="Filter records">
           <label className="search">
             <Search aria-hidden="true" />
             <input
@@ -230,11 +231,7 @@ export function Admin({
           )}
         </div>
         <div className="list-caption">
-          <span>
-            {r.meta
-              ? `${r.meta.total} ${r.meta.total === 1 ? "record" : "records"}`
-              : "Loading records…"}
-          </span>
+          <span role="status">{r.meta ? <><strong>{r.meta.total} {r.meta.total===1?"record":"records"}</strong>{r.meta.total>0 && <span> · Showing {(r.meta.page-1)*r.meta.pageSize+1}–{Math.min(r.meta.page*r.meta.pageSize,r.meta.total)}</span>}</> : r.error?"Unable to load records":"Loading records…"}</span>
         </div>
         {r.error ? (
           <State error={r.error} retry={r.refresh} />
@@ -257,8 +254,8 @@ export function Admin({
               : "Try adjusting your search or filter criteria."}
           </Empty>
         ) : (
-          <div className="tablewrap">
-            <table>
+          <div className={"tablewrap admin-table admin-table-" + section}>
+            <table aria-label={section === "audit" ? "Audit events" : section === "users" ? "User directory" : "Ticket categories"}>
               <thead>
                 <tr>
                   {(section === "audit"
@@ -267,7 +264,7 @@ export function Admin({
                       ? ["Name", "Role", "Account", "Action"]
                       : ["Category", "Description", "Availability", "Action"]
                   ).map((s) => (
-                    <th key={s}>{s}</th>
+                    <th scope="col" key={s}>{s}</th>
                   ))}
                 </tr>
               </thead>
@@ -538,7 +535,7 @@ export function Notifications() {
     <>
       <Header
         title="Notifications"
-        sub={(r.unread ?? 0) + " unread updates"}
+        sub={r.error ? "Unable to load notification count." : r.loading ? "Checking for updates…" : (r.unread ?? 0) + " unread updates"}
         action={
           <button
             type="button"
@@ -556,7 +553,8 @@ export function Notifications() {
         }
       />
       {act.feedback}
-      <section className="panel">
+      <section className="panel notification-center" aria-label="Notification inbox">
+        <div className="management-heading"><Bell aria-hidden="true"/><div><strong>Activity inbox</strong><span>Ticket assignments, replies and status updates.</span></div></div>
         {r.error ? (
           <State error={r.error} retry={r.refresh} />
         ) : !r.data ? (
@@ -598,10 +596,7 @@ export function Notifications() {
             </article>
           ))
         ) : (
-          <Empty title="You’re all caught up">
-            Updates on ticket assignments, replies, and status changes appear
-            here.
-          </Empty>
+          <div className="notification-empty"><span className="notification-empty-icon"><CheckCircle2 size={28} aria-hidden="true"/></span><h2>You’re all caught up</h2><p>Updates on ticket assignments, replies, and status changes appear here.</p><Link className="button" to="/app/tickets">Browse tickets</Link></div>
         )}
         <Pager meta={r.meta} set={setPg} />
       </section>
@@ -641,7 +636,8 @@ export function Settings() {
       </section>
       <div className="settings-grid">
         <section className="panel form-panel">
-          <h2>Profile</h2>
+          <h2 className="settings-section-title"><UserRound size={19} aria-hidden="true"/> Profile</h2>
+          <p className="settings-intro">Update the name shown in your workspace and support conversations.</p>
           {profile.feedback}
           <form
             onSubmit={(e) => {
@@ -688,7 +684,8 @@ export function Settings() {
           </form>
         </section>
         <section className="panel form-panel">
-          <h2>Change password</h2>
+          <h2 className="settings-section-title"><LockKeyhole size={19} aria-hidden="true"/> Change password</h2>
+          <p className="settings-intro">Choose a strong, unique password to protect your account.</p>
           {pw.feedback}
           <form
             onSubmit={(e) => {
@@ -725,7 +722,7 @@ export function Settings() {
                 (newPw.length === 0 ? "" : pwValid ? " valid" : " invalid")
               }
             >
-              <span>Use 12–72 UTF-8 bytes. Spaces are allowed.</span>
+              <span>Use a long password (12–72 UTF-8 bytes). Spaces are allowed.</span>
               {newPw.length > 0 && <span>{pwBytes} / 72 bytes</span>}
             </div>
             <button className="primary" disabled={pw.busy}>

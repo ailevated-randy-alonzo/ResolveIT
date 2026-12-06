@@ -3,6 +3,7 @@ import type { ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import path from "node:path";
+import { access } from "node:fs/promises";
 import { ZodError } from "zod";
 import { Prisma } from "@prisma/client";
 import { env, Fault, missing, db, fail } from "./core.js";
@@ -59,6 +60,42 @@ api.use(identity);
 api.use("/tickets", tickets);
 api.use(management, reporting);
 app.use("/api", missing);
+// Negotiate precompressed public JS/CSS only. API responses, session
+// handling, security headers and the SPA document remain unchanged.
+const assetRoot = path.resolve("dist/web/assets");
+app.get("/assets/:asset", async (req, res, next) => {
+  const name = req.params.asset;
+  if (!/^[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(name)) {
+    next();
+    return;
+  }
+  res.vary("Accept-Encoding");
+  // Preserve ordinary static byte-range and identity behavior.
+  if (req.get("Range")) {
+    next();
+    return;
+  }
+  const encoding = req.acceptsEncodings("br", "gzip", "identity");
+  if (encoding !== "br" && encoding !== "gzip") {
+    next();
+    return;
+  }
+  const compressed = name + (encoding === "br" ? ".br" : ".gz");
+  try {
+    await access(path.join(assetRoot, compressed));
+  } catch {
+    next();
+    return;
+  }
+  res.type(name.endsWith(".css") ? "css" : "js");
+  res.set("Content-Encoding", encoding);
+  res.sendFile(compressed, {
+    root: assetRoot,
+    acceptRanges: false,
+    maxAge: "1y",
+    immutable: true,
+  });
+});
 app.use(express.static(path.resolve("dist/web"), { index: false }));
 app.get("/{*path}", (_req, res) =>
   res.sendFile(path.resolve("dist/web/index.html")),

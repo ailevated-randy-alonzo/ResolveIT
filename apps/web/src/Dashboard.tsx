@@ -125,7 +125,7 @@ export default function Dashboard() {
       name: "Open work",
       value: d.status.OPEN + d.status.IN_PROGRESS,
       icon: Ticket,
-      color: "purple",
+      color: "blue",
       to: "/app/tickets?status=OPEN_WORK",
     },
     {
@@ -157,21 +157,17 @@ export default function Dashboard() {
   return (
     <>
       {header}
-      <div className="section-label">
-        <span className="live-dot" aria-hidden="true" />
-        Workspace metrics <span className="divider" aria-hidden="true" />{" "}
-        <span>{scope}</span>
-      </div>
+      <div className="operations-metrics-heading"><div><span className="operations-eyebrow">SERVICE OPERATIONS</span><h2>Workspace metrics</h2></div><span className="operations-scope"><Layers3 size={15} aria-hidden="true"/>{scope}</span></div>
       <div className="stats console-stats">
         {stats.map(({ icon: I, ...s }) => (
-          <Link className="stat" key={s.name} to={s.to}>
+          <Link className="stat" key={s.name} to={s.to} data-metric={s.name === "Total tickets" ? "total" : s.name === "Open work" ? "open" : s.name === "Pending" ? "pending" : "completed"}>
             <div className="console-stat-title">
               <span>{s.name}</span>
               <span className={"icon-tile " + s.color} aria-hidden="true"><I /></span>
             </div>
             <div className="console-stat-value">
               <strong>{s.value}</strong>
-              <small aria-hidden="true">{s.name === "Total tickets" ? scope : total ? `${Math.round(s.value / total * 100)}% of active records` : "No records"}</small>
+              <small>{s.name === "Total tickets" ? scope : total ? `${Math.round(s.value / total * 100)}% of active records` : "No records"}</small>
             </div>
             <span className="console-stat-meter" aria-hidden="true"><span className={s.color} style={{ width: `${total ? s.value / total * 100 : 0}%` }} /></span>
             <ArrowRight className="stat-arrow" aria-hidden="true" />
@@ -185,18 +181,20 @@ export default function Dashboard() {
           <ArrowRight aria-hidden="true" />
         </Link>
       )}
+      <div className="operations-analysis-heading"><h2>Service activity &amp; distribution</h2><span>Explore a status or priority to filter your tickets.</span></div>
       <div className="charts console-charts">
-        <section className="panel">
+        <section className="panel console-activity">
           <div className="panel-head">
             <div>
               <h2>Ticket activity</h2>
-              <small>Tickets created per day ({activityTotal} in period)</small>
+              <small>Tickets created per day</small>
             </div>
             <span className="period-pill">
               <Activity size={13} aria-hidden="true" />
               Last 7 days (UTC)
             </span>
           </div>
+          <div className="activity-context"><strong>{activityTotal}</strong><span>Requests created in this period</span></div>
           <div className="chart" aria-hidden="true">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
@@ -242,9 +240,9 @@ export default function Dashboard() {
                   name="Tickets created"
                   type="linear"
                   stroke="var(--chart-line)"
-                  strokeWidth={2.25}
+                  strokeWidth={2.6}
                   fill="var(--chart-fill)"
-                  fillOpacity={0.18}
+                  fillOpacity={0.13}
                   isAnimationActive={false}
                   dot={{ r: 3, fill: "var(--chart-dot)", strokeWidth: 2 }}
                   activeDot={{ r: 5, fill: "var(--chart-line)" }}
@@ -259,16 +257,10 @@ export default function Dashboard() {
           )}
           <details className="chart-data">
             <summary>View daily counts (accessible summary)</summary>
-            <div className="chart-table">
-              {d.activity.map((x) => (
-                <div key={x.day}>
-                  <strong>{formatUtcDay(x.day)}</strong>: {x.count}
-                </div>
-              ))}
-            </div>
+            <div className="operations-daily-table"><table aria-label="Daily ticket counts in UTC"><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Tickets created</th></tr></thead><tbody>{d.activity.map(x=><tr key={x.day}><th scope="row">{formatUtcDay(x.day)}</th><td>{x.count}</td></tr>)}</tbody></table></div>
           </details>
         </section>
-        <section className="panel">
+        <section className="panel console-status">
           <div className="panel-head">
             <div>
               <h2>Status breakdown</h2>
@@ -295,9 +287,36 @@ export default function Dashboard() {
             ))}
           </div>
         </section>
+        <section className="panel console-priorities">
+          <div className="panel-head">
+            <div>
+              <h2>Priority breakdown</h2>
+              <small>All time · {scope}</small>
+            </div>
+          </div>
+          <div className="priority-grid">
+            {priorities.map((p) => (
+              <Link
+                key={p}
+                className="priority-item"
+                to={"/app/tickets?priority=" + p}
+              >
+                <span className={"chip " + p}>
+                  <i aria-hidden="true" /> {p} {priorityNames[p]}
+                </span>
+                <strong>{d.priority[p]}</strong>
+                <progress className={"priority-meter " + p} aria-label={`${p} ${priorityNames[p]}`} max={total || 1} value={d.priority[p]} />
+              </Link>
+            ))}
+          </div>
+          <div className="console-resolution">
+            <div className="console-resolution-head"><span>Resolved or closed share</span><strong>{total ? `${completedShare}%` : "—"}</strong></div>
+            <progress aria-label="Resolved or closed share" max={total || 1} value={completed} />
+            <small>{completed} of {total} active tickets</small>
+          </div>
+        </section>
       </div>
-      <div className="console-lower">
-      <section className="panel recent">
+      <section className="panel recent console-recent">
         <div className="panel-head">
           <div>
             <h2>Recent tickets</h2>
@@ -309,35 +328,6 @@ export default function Dashboard() {
         </div>
         <TicketTable rows={d.recent} returnTo="/app/dashboard" />
       </section>
-      <section className="panel console-priorities">
-        <div className="panel-head">
-          <div>
-            <h2>Priority breakdown</h2>
-            <small>All time · {scope}</small>
-          </div>
-        </div>
-        <div className="priority-grid">
-          {priorities.map((p) => (
-            <Link
-              key={p}
-              className="priority-item"
-              to={"/app/tickets?priority=" + p}
-            >
-              <span className={"chip " + p}>
-                <i aria-hidden="true" /> {p} {priorityNames[p]}
-              </span>
-              <strong>{d.priority[p]}</strong>
-              <progress className={"priority-meter " + p} aria-label={`${p} ${priorityNames[p]}`} max={total || 1} value={d.priority[p]} />
-            </Link>
-          ))}
-        </div>
-        <div className="console-resolution">
-          <div className="console-resolution-head"><span>Resolved or closed share</span><strong>{total ? `${completedShare}%` : "—"}</strong></div>
-          <progress aria-label="Resolved or closed share" max={total || 1} value={completed} />
-          <small>{completed} of {total} active tickets</small>
-        </div>
-      </section>
-      </div>
     </>
   );
 }

@@ -7,6 +7,8 @@ import {
   Ticket,
   Headphones,
   CheckCheck,
+  ArrowLeft,
+  ShieldCheck,
 } from "lucide-react";
 import { register, login } from "../../../packages/shared/src/domain";
 import { api, Brand, setToken, useAction, type User } from "./lib";
@@ -41,6 +43,7 @@ export function Password({
         <button
           type="button"
           aria-label={(show ? "Hide " : "Show ") + label.toLowerCase()}
+          aria-pressed={show}
           onClick={() => set(!show)}
         >
           {show ? <EyeOff /> : <Eye />}
@@ -112,6 +115,7 @@ export function Auth({
               ? "Register to submit and track your support requests."
               : "Sign in to your ResolveIT workspace."}
           </p>
+          {signup && <div className="auth-access-note"><ShieldCheck size={17} aria-hidden="true"/><span>New accounts are registered as requesters. Staff roles are managed by an administrator.</span></div>}
           {expired && (
             <p role="status" className="alert">
               Your session expired. Please sign in again.
@@ -176,7 +180,7 @@ export function Auth({
             </label>
             <Password auto={signup ? "new-password" : "current-password"} />
             {signup && (
-              <small>Use 12–72 UTF-8 bytes. Spaces are welcome.</small>
+              <small>Use a long, memorable password. The allowed length is 12–72 UTF-8 bytes; spaces are welcome.</small>
             )}
             <button className="primary wide" disabled={act.busy}>
               {act.busy
@@ -193,6 +197,7 @@ export function Auth({
               {signup ? "Sign in" : "Create an account"}
             </Link>
           </p>
+          <Link to="/" className="auth-return"><ArrowLeft size={15} aria-hidden="true"/> Back to ResolveIT</Link>
         </div>
       </section>
     </main>

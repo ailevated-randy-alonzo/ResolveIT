@@ -22,7 +22,7 @@ import {
   type Priority,
   type Status,
   type Level,
-} from "../../../packages/shared/src/domain";
+} from "../../../packages/shared/src/workflow";
 
 export type User = {
   id: string;
@@ -710,33 +710,35 @@ export function Header({
 export function TicketTable({
   rows,
   queue = false,
+  filtered = false,
   onClaim,
   busy = false,
   returnTo,
 }: {
   rows: Row[];
   queue?: boolean;
+  filtered?: boolean;
   onClaim?: (id: string) => void;
   busy?: boolean;
   returnTo?: string;
 }) {
   return rows.length ? (
-    <div className="tablewrap ticket-table">
-      <table>
+    <div className="tablewrap ticket-table" data-queue={queue}>
+      <table aria-label={queue ? "Unassigned ticket queue" : "Support tickets"}>
         <thead>
           <tr>
-            <th>Ticket</th>
-            <th>Priority</th>
-            <th>{queue ? "Category" : "Status"}</th>
-            <th>{queue ? "Received" : "Assignee"}</th>
-            {queue && <th>Action</th>}
+            <th scope="col">Ticket</th>
+            <th scope="col">Priority</th>
+            <th scope="col">{queue ? "Category" : "Status"}</th>
+            <th scope="col">{queue ? "Received" : "Assignee"}</th>
+            {queue && <th scope="col">Action</th>}
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
               <td>
-                <span className="ref">{r.reference}</span>
+                <span className="ref ticket-reference">{r.reference}</span>
                 {queue ? (
                   <strong>{r.subject}</strong>
                 ) : (
@@ -754,7 +756,7 @@ export function TicketTable({
                     {r.urgency.toLowerCase()}
                   </small>
                 ) : (
-                  <small className="ticket-context">{r.category.name}{r.updatedAt ? ` · Updated ${day(r.updatedAt)}` : ""}</small>
+                  <small className="ticket-context"><span>{r.category.name}</span>{r.updatedAt && <span className="ticket-updated"> · Updated {day(r.updatedAt)}</span>}</small>
                 )}
               </td>
               <td>
@@ -793,10 +795,12 @@ export function TicketTable({
       </table>
     </div>
   ) : (
-    <Empty title={queue ? "The queue is clear" : "No tickets found"}>
-      {queue
-        ? "All unassigned open requests have been claimed."
-        : "Try adjusting your search or filter criteria, or submit a new support request."}
+    <Empty title={filtered ? "No tickets match your filters" : queue ? "The queue is clear" : "No tickets found"}>
+      {filtered
+        ? "Remove a filter or clear all filters to broaden your results."
+        : queue
+          ? "No unassigned open requests are available to claim."
+          : "There are no tickets in this view."}
     </Empty>
   );
 }

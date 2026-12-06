@@ -14,13 +14,26 @@ test("Administrator manages categories, filters users and tickets, updates profi
     page.getByRole("heading", { name: "Service overview" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Categories", exact: true }).click();
-  await page.getByRole("button", { name: "New category" }).click();
-  await page.getByLabel("Category name").fill(name);
-  await page
+  await expect(page.getByRole("table", { name: "Ticket categories" })).toBeVisible();
+  await page.getByRole("button", { name: "New category", exact: true }).click();
+  const createDialog = page.getByRole("dialog", { name: "New category", exact: true });
+  await expect(createDialog).toBeVisible();
+  await createDialog.getByLabel("Category name").fill(name);
+  await createDialog
     .getByLabel("Description", { exact: true })
     .fill("Synthetic browser verification.");
-  await page.getByRole("button", { name: "Confirm changes" }).click();
-  await page.getByRole("textbox", { name: "Search categories" }).fill(name);
+  const creation = page.waitForResponse(response =>
+    response.request().method() === "POST" &&
+    new URL(response.url()).pathname === "/api/v1/categories",
+  );
+  await createDialog.getByRole("button", { name: "Confirm changes" }).click();
+  const created = await creation;
+  expect(created.ok(), "Category creation must succeed").toBe(true);
+  // Native modal dialogs make the underlying search field inert until closed.
+  await expect(createDialog).toBeHidden();
+  const categorySearch = page.getByRole("textbox", { name: "Search categories" });
+  await categorySearch.fill(name);
+  await expect(categorySearch).toHaveValue(name);
   await expect(page.getByRole("cell", { name, exact: true })).toBeVisible();
   await page
     .getByRole("row")
