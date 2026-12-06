@@ -177,9 +177,9 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600; letter-spacing: .015em; color: var(--primary);
 }
-.shell .ticket-table .subject { font-weight: 640; font-size: 13.5px; }
+.shell .ticket-table .subject { font-weight: 700; font-size: 14px; }
 .shell .ticket-table .subject:hover { text-decoration: underline; text-underline-offset: 3px; }
-.shell .ticket-context { font-size: 12px; line-height: 1.45; }
+.shell .ticket-context { font-size: 12.5px; font-weight: 520; line-height: 1.45; }
 .shell .tablewrap th { font-size: 12px; font-weight: 650; letter-spacing: .015em; }
 .shell .tablewrap tbody tr:focus-within { background: var(--studio-hover); }
 .shell .tablewrap .subject { color: var(--text-primary); overflow-wrap: anywhere; }
@@ -293,3 +293,12 @@
   .shell .incident-conversation .entry p { padding-left: 0; }
   .shell .incident-properties .vertical-actions button { min-height: 44px; }
 }
+
+/* Readability improvements in the real authenticated workspace. */
+.shell .nav-group a { font-weight: 600; }
+.shell .pagehead p { font-weight: 500; }
+.shell .tablewrap td { font-weight: 500; }
+.shell .tablewrap th { font-weight: 700; }
+.shell .form-panel label { font-weight: 650; }
+.shell .article-prose { font-weight: 480; }
+.shell .article-card h2, .shell .panel-head h2 { font-weight: 720; }

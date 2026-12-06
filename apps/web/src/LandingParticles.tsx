@@ -32,8 +32,8 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-      const count = Math.min(125, Math.max(width < 700 ? 30 : 65,
-        Math.round(width * height / (width < 700 ? 14000 : 10000))));
+      const count = Math.min(85, Math.max(width < 700 ? 22 : 42,
+        Math.round(width * height / (width < 700 ? 19000 : 18000))));
       for (const p of particles) {
         p.x *= width / oldWidth;
         p.y *= height / oldHeight;
@@ -42,9 +42,9 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
       while (particles.length < count) {
         particles.push({
           x: Math.random() * width, y: Math.random() * height,
-          radius: 1.15 + Math.random() * 1.5, phase: Math.random() * Math.PI * 2,
+          radius: 0.8 + Math.random() * 1.45, phase: Math.random() * Math.PI * 2,
           speed: 0.3 + Math.random() * 0.4,
-          offsetX: 0, offsetY: 0, alpha: 0.45 + Math.random() * 0.35,
+          offsetX: 0, offsetY: 0, alpha: 0.30 + Math.random() * 0.48,
         });
       }
     };
@@ -76,7 +76,7 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
         follower.dataset.active = "false";
       }
       context.clearRect(0, 0, width, height);
-      const rgb = dark ? "128,185,255" : "37,99,235";
+      const rgb = dark ? "151,199,255" : "37,99,235";
       if (pointer.influence > 0.005) {
         const glow = context.createRadialGradient(pointer.followX, pointer.followY, 0, pointer.followX, pointer.followY, 190);
         glow.addColorStop(0, `rgba(${rgb},${(dark ? 0.22 : 0.14) * pointer.influence})`);
@@ -93,23 +93,13 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
         p.offsetY = moving ? p.offsetY + (dy * pull * 0.85 - p.offsetY) * smoothing : 0;
         return { x: homeX + p.offsetX, y: homeY + p.offsetY, p, pull };
       });
-      context.lineWidth = 0.7;
-      const linkRange = width < 700 ? 72 : 110;
-      for (let i = 0; i < positions.length; i++) {
-        const a = positions[i];
-        for (let j = i + 1; j < positions.length; j++) {
-          const b = positions[j];
-          const distance = Math.hypot(a.x - b.x, a.y - b.y);
-          if (distance >= linkRange) continue;
-          const alpha = (1 - distance / linkRange) * (dark ? 0.27 : 0.19) * (1 + Math.max(a.pull, b.pull));
-          context.strokeStyle = `rgba(${rgb},${alpha})`;
-          context.beginPath();
-          context.moveTo(a.x, a.y);
-          context.lineTo(b.x, b.y);
-          context.stroke();
-        }
-      }
       for (const { x, y, p, pull } of positions) {
+        const glowRadius = p.radius * 4 + pull * 3;
+        const glow = context.createRadialGradient(x, y, 0, x, y, glowRadius);
+        glow.addColorStop(0, `rgba(${rgb},${(dark ? .18 : .09) + pull * .18})`);
+        glow.addColorStop(1, `rgba(${rgb},0)`);
+        context.fillStyle = glow;
+        context.fillRect(x - glowRadius, y - glowRadius, glowRadius * 2, glowRadius * 2);
         context.fillStyle = `rgba(${rgb},${Math.min(0.95, p.alpha + pull * 0.25)})`;
         context.beginPath();
         context.arc(x, y, p.radius + pull * 0.9, 0, Math.PI * 2);

@@ -37,19 +37,38 @@ const sampleTickets = [
 
 function ProductPreview() {
   const [mode, setMode] = useState<(typeof previewModes)[number]["id"]>("overview");
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("All statuses");
+  const [category, setCategory] = useState("All categories");
+  const [openGuide, setOpenGuide] = useState<string | null>(null);
+  const guides = [
+    { category: "Network & VPN", title: "Reconnect a dropped VPN session", description: "Check connectivity, reconnect your client and verify access.", steps: ["Confirm that your internet connection works.", "Reconnect using your organization's approved VPN client.", "Verify access to an authorized internal resource. If the issue persists, contact support."] },
+    { category: "Account & Access", title: "Restore access to a shared folder", description: "Confirm permissions and reconnect the mapped drive.", steps: ["Check that you are using your authorized account.", "Confirm network or VPN connectivity.", "Ask your service desk to verify permissions if access remains unavailable."] },
+    { category: "Hardware", title: "Diagnose an external monitor", description: "Inspect cables, display settings and input sources.", steps: ["Check monitor power and the selected input source.", "Reconnect the display cable securely.", "Open display settings and detect the monitor. Contact support if it remains unavailable."] },
+  ];
+  const matches = (value: string) => value.toLowerCase().includes(query.trim().toLowerCase());
+  const visibleTickets = sampleTickets.filter(ticket => (status === "All statuses" || ticket.status === status) && matches([ticket.reference, ticket.subject, ticket.category, ticket.person].join(" ")));
+  const visibleGuides = guides.filter(guide => (category === "All categories" || guide.category === category) && matches([guide.title, guide.category, guide.description].join(" ")));
+  function switchPreview(next: (typeof previewModes)[number]["id"]) {
+    setMode(next);
+    setQuery("");
+    setStatus("All statuses");
+    setCategory("All categories");
+    setOpenGuide(null);
+  }
   return (
     <figure id="product-preview" className="landing-preview" data-scroll-reveal="preview">
       <div className="lp-tour-bar">
         <div className="lp-tour-label"><span className="lp-live-dot" /> Interactive product tour</div>
         <div className="lp-tour-switch" role="group" aria-label="Product preview view">
           {previewModes.map(({ id, label, icon: Icon }) => (
-            <button type="button" key={id} aria-pressed={mode === id} aria-controls="lp-preview-content" onClick={() => setMode(id)}>
+            <button type="button" key={id} aria-pressed={mode === id} aria-controls="lp-preview-content" onClick={() => switchPreview(id)}>
               <Icon aria-hidden="true" />{label}
             </button>
           ))}
         </div>
       </div>
-      <div className="lp-window" id="lp-preview-content" aria-hidden="true">
+      <div className="lp-window" id="lp-preview-content" role="region" aria-label="Illustrative workspace">
         <div className="lp-window-top">
           <div className="lp-window-dots"><i /><i /><i /></div>
           <span>ResolveIT / Workspace</span>
@@ -59,12 +78,8 @@ function ProductPreview() {
           <aside className="lp-console-nav">
             <Brand />
             <span>WORKSPACE</span>
-            <div className={mode === "overview" ? "lp-nav-active" : undefined}><LayoutDashboard /> Overview</div>
-            <div className={mode === "tickets" ? "lp-nav-active" : undefined}><Ticket /> All tickets</div>
-            <div className={mode === "knowledge" ? "lp-nav-active" : undefined}><BookOpen /> Knowledge base</div>
-            <span>ADMINISTRATION</span>
-            <div><Users /> Users</div>
-            <div><ClipboardList /> Audit log</div>
+            {previewModes.map(({ id, label, icon: Icon }) => <button type="button" key={id} aria-pressed={mode === id} className={mode === id ? "lp-nav-active" : undefined} onClick={() => switchPreview(id)}><Icon aria-hidden="true" />{label}</button>)}
+            <span className="lp-preview-note">Sample workspace only</span>
           </aside>
           <div className="lp-console-main">
             {mode === "overview" ? <>
@@ -77,7 +92,7 @@ function ProductPreview() {
             </div>
             <div className="lp-visuals">
               <div className="lp-graph"><strong>Ticket activity</strong>
-                <svg viewBox="0 0 340 124" preserveAspectRatio="none" role="presentation">
+                <svg viewBox="0 0 340 124" preserveAspectRatio="none" role="img" aria-label="Illustrative ticket activity chart">
                   {[12, 36, 60, 84, 108].map(y => <path key={y} d={`M0 ${y} H340`} stroke="#353c49" strokeDasharray="3 4" />)}
                   <path d="M0 95 L56 69 L112 85 L168 42 L224 60 L280 18 L340 44 V108 H0 Z" fill="#2563eb" opacity=".22" />
                   <path className="lp-chart-trace" pathLength={1} d="M0 95 L56 69 L112 85 L168 42 L224 60 L280 18 L340 44" fill="none" stroke="#80b5ff" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
@@ -97,29 +112,36 @@ function ProductPreview() {
             </div>
             </> : mode === "tickets" ? <div className="lp-tour-detail">
               <div className="lp-console-title"><strong>All tickets</strong><span>Current requests</span></div>
-              <div className="lp-sample-search"><Search size={14} /> Search tickets <span>All statuses</span></div>
+              <div className="lp-sample-search">
+                <div className="lp-search-field"><Search size={16} aria-hidden="true"/><input aria-label="Search sample tickets" placeholder="Search sample tickets" value={query} onChange={event => setQuery(event.target.value)} /></div>
+                <select aria-label="Filter sample ticket status" value={status} onChange={event => setStatus(event.target.value)}>{["All statuses", "Open", "In progress", "Resolved"].map(value => <option key={value}>{value}</option>)}</select>
+              </div>
+              <p className="lp-result-count" role="status">{visibleTickets.length} of {sampleTickets.length} example tickets</p>
               <div className="lp-sample-table">
                 <div className="lp-sample-table-head"><span>Ticket</span><span>Priority</span><span>Status</span><span>Assignee</span></div>
-                {sampleTickets.map((ticket) => <div className="lp-sample-row" key={ticket.reference}>
+                {visibleTickets.map((ticket) => <div className="lp-sample-row" key={ticket.reference}>
                   <div><code>{ticket.reference}</code><strong>{ticket.subject}</strong><small>{ticket.category}</small></div>
                   <span className="lp-sample-pill">{ticket.priority}</span>
                   <span className="lp-sample-status" data-status={ticket.status}>{ticket.status}</span>
                   <span className="lp-sample-person"><i>{ticket.initials}</i>{ticket.person}</span>
                 </div>)}
+                {visibleTickets.length === 0 && <p className="lp-preview-empty">No matching sample tickets. Try another search or status.</p>}
               </div>
             </div> : <div className="lp-tour-detail">
               <div className="lp-console-title"><strong>Knowledge base</strong><span>Published guides</span></div>
-              <div className="lp-sample-search"><Search size={14} /> Find troubleshooting guides <span>All categories</span></div>
+              <div className="lp-sample-search">
+                <div className="lp-search-field"><Search size={16} aria-hidden="true"/><input aria-label="Search sample guides" placeholder="Find troubleshooting guides" value={query} onChange={event => setQuery(event.target.value)} /></div>
+                <select aria-label="Filter sample guide category" value={category} onChange={event => setCategory(event.target.value)}>{["All categories", ...guides.map(guide => guide.category)].map(value => <option key={value}>{value}</option>)}</select>
+              </div>
+              <p className="lp-result-count" role="status">{visibleGuides.length} of {guides.length} example guides</p>
               <div className="lp-sample-guides">
-                {[
-                  ["Network & VPN", "Reconnect a dropped VPN session", "Check connectivity, reconnect your client and verify access."],
-                  ["Account & Access", "Restore access to a shared folder", "Confirm permissions and reconnect the mapped drive."],
-                  ["Hardware", "Diagnose an external monitor", "Inspect cables, display settings and input sources."],
-                ].map(([category, title, description]) => <div key={title}>
-                  <BookOpen size={19} /><small>{category}</small><strong>{title}</strong><p>{description}</p>
-                  <span>Read guide <ArrowUpRight size={12} /></span>
+                {visibleGuides.map(guide => <div key={guide.title}>
+                  <BookOpen size={21} aria-hidden="true" /><small>{guide.category}</small><strong>{guide.title}</strong><p>{guide.description}</p>
+                  <button type="button" aria-expanded={openGuide === guide.title} onClick={() => setOpenGuide(openGuide === guide.title ? null : guide.title)}>{openGuide === guide.title ? "Close guide" : "Read guide"}<ChevronDown size={14} aria-hidden="true" /></button>
+                  {openGuide === guide.title && <ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol>}
                 </div>)}
               </div>
+              {visibleGuides.length === 0 && <p className="lp-preview-empty">No matching sample guides. Try another search or category.</p>}
             </div>}
           </div>
         </div>
@@ -170,8 +192,9 @@ function IncidentStory() {
   return <div className="signature-scene" data-scroll-reveal="preview">
     <div className="signature-scene-frame">
       <div className="signature-scene-grid" aria-hidden="true" />
-      <div className="signature-scene-top"><span><Activity size={16} aria-hidden="true" /> RESOLUTION WORKFLOW</span><span className="signature-example">ILLUSTRATIVE</span></div>
-      <div className="signature-orbit" aria-hidden="true"><i/><i/><i/></div>
+      <div className="signature-scene-top"><span><Activity size={18} aria-hidden="true" /> A REQUEST IN MOTION</span><span className="signature-example">INTERACTIVE DEMO</span></div>
+
+      <div className="signature-story-progress" aria-hidden="true">{lifecycle.map(({title}, index) => <span key={title} data-complete={index <= step}/>)}</div>
       <div className="signature-ticket">
         <div className="signature-ticket-head"><span>RIT-000128</span><span className="signature-ticket-priority">P2 High</span></div>
         <h2>VPN connection issue</h2>
@@ -216,7 +239,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
         <div className="landing-scroll-track" aria-hidden="true"><div ref={progress} className="landing-scroll-progress" /></div>
         <div className="landing-wrap landing-nav">
           <Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link>
-          <nav aria-label="Product navigation" className="landing-links"><a href="#product">Product</a><a href="#features">Capabilities</a><a href="#teams">For your team</a><a href="#how-it-works" className="landing-nav-extra">How it works</a></nav>
+          <nav aria-label="Product navigation" className="landing-links"><a href="#product-preview">Product</a><a href="#features">Capabilities</a><a href="#teams">For your team</a><a href="#how-it-works" className="landing-nav-extra">How it works</a></nav>
           <div className="landing-actions"><ThemeToggle /><Link className="landing-signin" to={destination}>{action}<ArrowUpRight aria-hidden="true" /></Link>{!signedIn && <Link className="button primary landing-start" to="/register">Get started<ArrowRight aria-hidden="true" /></Link>}</div>
         </div>
       </header>
@@ -224,10 +247,11 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
         <section className="landing-hero landing-wrap signature-hero" id="product">
           <div className="signature-hero-layout">
             <div className="landing-hero-copy" data-scroll-reveal="hero">
-              <span className="landing-hero-badge"><span className="lp-live-dot" /> IT SERVICE OPERATIONS</span>
-              <h1>Less friction.<br/><em>Better support.</em></h1>
-              <p>From the first report to the final resolution. Bring every request, conversation and piece of knowledge into one clear workspace.</p>
+              <span className="landing-hero-badge"><span className="lp-live-dot" /> IT SERVICE DESK</span>
+              <h1><span>IT support.</span><em>Made simple.</em></h1>
+              <p>Submit requests, resolve incidents and find answers — all in one reliable IT service desk.</p>
               <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#product-preview">Explore the product<ArrowDown aria-hidden="true" /></a></div>
+              <nav className="landing-quick-actions" aria-label="Quick workspace actions"><Link to={signedIn ? "/app/tickets" : "/login"}><Ticket aria-hidden="true"/> Track requests <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/knowledge" : "/login"}><BookOpen aria-hidden="true"/> Find answers <ArrowUpRight aria-hidden="true"/></Link></nav>
               <div className="landing-hero-tools">
                 <button className="landing-motion-toggle" type="button" aria-pressed={particleMotion === "on"} onClick={() => changeParticleMotion(particleMotion === "on" ? "system" : "on")}><Sparkles size={15} aria-hidden="true" />{particleMotion === "on" ? "Effects enabled" : "Enable interactive effects"}</button>
               </div>

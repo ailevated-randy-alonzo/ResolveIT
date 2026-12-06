@@ -249,3 +249,28 @@ test("v2.2 signature incident story demonstrates report, resolve and restore", a
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+test("v2.2 sample tour search, filters, guide expansion and quick actions are functional", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const tour = page.getByRole("group", { name: "Product preview view" });
+  await tour.getByRole("button", { name: "Ticket queue" }).click();
+  await page.getByLabel("Search sample tickets").fill("VPN");
+  await expect(page.locator(".lp-sample-row")).toHaveCount(1);
+  await page.getByLabel("Filter sample ticket status").selectOption("Resolved");
+  await expect(page.getByText("No matching sample tickets.", { exact: false })).toBeVisible();
+  await page.getByLabel("Search sample tickets").clear();
+  await expect(page.locator(".lp-sample-row")).toHaveCount(1);
+  await tour.getByRole("button", { name: "Knowledge base" }).click();
+  await page.getByLabel("Filter sample guide category").selectOption("Hardware");
+  await expect(page.locator(".lp-sample-guides > div")).toHaveCount(1);
+  await page.getByRole("button", { name: "Read guide" }).click();
+  await expect(page.getByText("Check monitor power and the selected input source.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Track requests" })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("link", { name: "Find answers" })).toHaveAttribute("href", "/login");
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
