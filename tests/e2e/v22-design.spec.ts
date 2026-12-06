@@ -677,13 +677,37 @@ test("mobile performance: default effects are static and explicit opt-in remains
   const canvas=page.locator(".landing-particles");
   await expect(landing).toHaveAttribute("data-reveal-motion","off");
   await expect(canvas).toHaveAttribute("data-motion","off");
+  await expect(canvas).toHaveAttribute("data-static","mobile");
   await expect(page.getByRole("heading",{name:"IT support. Made simple."})).toBeVisible();
   await page.getByRole("button",{name:"Enable interactive effects"}).click();
   await expect(landing).toHaveAttribute("data-reveal-motion","on");
   await expect(canvas).toHaveAttribute("data-motion","on");
+  await expect(canvas).toHaveAttribute("data-static","canvas");
   await page.getByLabel("Interactive effects").selectOption("system");
   await expect(canvas).toHaveAttribute("data-motion","off");
   await page.setViewportSize({width:1440,height:900});
   await expect(canvas).toHaveAttribute("data-motion","on");
   await expect(landing).toHaveAttribute("data-reveal-motion","on");
+});
+
+
+test("performance: public build assets negotiate compression without changing decoded content", async ({page}) => {
+  await page.goto("/");
+  const stylesheet = await page.locator('link[rel="stylesheet"][href*="/assets/index-"]').first().getAttribute("href");
+  const script = await page.locator('script[type="module"][src*="/assets/index-"]').first().getAttribute("src");
+  expect(stylesheet).toBeTruthy();
+  expect(script).toBeTruthy();
+  for (const url of [stylesheet!, script!]) {
+    const plain = await page.request.get(url, {headers:{"Accept-Encoding":"identity"}});
+    expect(plain.ok()).toBe(true);
+    expect(plain.headers()["content-encoding"]).toBeUndefined();
+    for (const encoding of ["br","gzip"]) {
+      const compressed = await page.request.get(url, {headers:{"Accept-Encoding":encoding}});
+      expect(compressed.ok()).toBe(true);
+      expect(compressed.headers()["content-encoding"]).toBe(encoding);
+      expect(compressed.headers()["vary"]).toContain("Accept-Encoding");
+      expect(compressed.headers()["content-type"]).toBe(plain.headers()["content-type"]);
+      expect(await compressed.text()).toBe(await plain.text());
+    }
+  }
 });

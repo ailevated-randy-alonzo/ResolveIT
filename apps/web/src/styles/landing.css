@@ -1303,3 +1303,19 @@ html:has(.landing) { scroll-behavior: auto; }
   .landing .flagship-capabilities .landing-feature:nth-child(n) { grid-column: auto; padding: 17px; }
   .flagship-closing-actions { width: 100%; }
 }
+
+
+/* Keep static mobile decoration lightweight and avoid repainting a blurred
+   sticky header while scrolling. Desktop appearance remains unchanged. */
+@media (max-width: 767px) {
+  .landing .landing-header { backdrop-filter: none; background: var(--site-bg); }
+  .landing-particles[data-static="mobile"] {
+    background-image:
+      radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--lp-accent) 38%, transparent) 0 1px, transparent 2px),
+      radial-gradient(circle at 68% 12%, color-mix(in srgb, var(--lp-accent) 26%, transparent) 0 1px, transparent 2px),
+      radial-gradient(circle at 88% 35%, color-mix(in srgb, var(--lp-accent) 35%, transparent) 0 1px, transparent 2px),
+      radial-gradient(circle at 34% 47%, color-mix(in srgb, var(--lp-accent) 25%, transparent) 0 1px, transparent 2px),
+      radial-gradient(circle at 17% 72%, color-mix(in srgb, var(--lp-accent) 32%, transparent) 0 1px, transparent 2px),
+      radial-gradient(circle at 77% 87%, color-mix(in srgb, var(--lp-accent) 38%, transparent) 0 1px, transparent 2px);
+  }
+}

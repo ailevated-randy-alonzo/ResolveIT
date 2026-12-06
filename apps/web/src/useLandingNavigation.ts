@@ -9,19 +9,24 @@ export function useLandingNavigation(root: RefObject<HTMLElement | null>) {
     const main = root.current;
     if (!main) return;
     let frame = 0;
+    const header = main.closest(".landing")?.querySelector("header");
+    const anchors = sections.map(id => ({ id, element: document.getElementById(id) }))
+      .filter(({ element }) => element && main.contains(element));
     const update = () => {
       frame = 0;
-      const header = main.closest(".landing")?.querySelector("header");
+      if (window.scrollY <= 0) {
+        setActive("");
+        return;
+      }
       const line = (header?.getBoundingClientRect().bottom ?? 0) + Math.min(120, window.innerHeight * 0.16);
       let current = "";
-      for (const id of sections) {
-        const section = document.getElementById(id);
-        if (section && main.contains(section) && section.getBoundingClientRect().top <= line) current = id;
+      for (const {id, element} of anchors) {
+        if (element && element.getBoundingClientRect().top <= line) current = id;
       }
       setActive(current);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+    schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : undefined;

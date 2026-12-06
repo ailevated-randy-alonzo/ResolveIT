@@ -138,19 +138,29 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
       if (frame) window.cancelAnimationFrame(frame);
       frame = 0;
       previous = 0;
-      canvas.dataset.motion = animate() ? "on" : "off";
-      if (!animate() || document.hidden) {
+      const moving = animate();
+      const staticMobile = narrow.matches && !moving;
+      canvas.dataset.motion = moving ? "on" : "off";
+      canvas.dataset.static = staticMobile ? "mobile" : "canvas";
+      if (!moving || document.hidden) {
         leave();
         pointer.influence = 0;
       }
       if (document.hidden) return;
+      // A CSS star field replaces the full viewport bitmap on default
+      // mobile. Explicit motion opt-in still uses the original canvas.
+      if (staticMobile) {
+        canvas.width = 1;
+        canvas.height = 1;
+        return;
+      }
       resize();
       render(0);
-      if (animate()) frame = window.requestAnimationFrame(draw);
+      if (moving) frame = window.requestAnimationFrame(draw);
     };
     const themeObserver = new MutationObserver(() => {
       dark = document.documentElement.dataset.theme !== "light";
-      if (!document.hidden && !animate()) render(0);
+      if (!document.hidden && !animate() && !narrow.matches) render(0);
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     window.addEventListener("pointermove", move, { passive: true });

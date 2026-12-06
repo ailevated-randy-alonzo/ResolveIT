@@ -10,7 +10,7 @@
     "local:setup": "node scripts/setup.mjs",
     "demo:accounts": "node scripts/accounts.mjs",
     "dev": "concurrently -k \"tsx watch apps/api/src/server.ts\" \"vite\"",
-    "build": "npm run typecheck && vite build && tsc -p tsconfig.server.json",
+    "build": "npm run typecheck && vite build && node scripts/compress-assets.mjs && tsc -p tsconfig.server.json",
     "start": "node dist/server/apps/api/src/server.js",
     "lint": "eslint apps packages tests scripts",
     "typecheck": "tsc --noEmit",
