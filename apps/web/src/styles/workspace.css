@@ -382,3 +382,58 @@
   .operations-workspace .pagehead p { font-size:13px; }
   .operations-workspace .nav-group a { min-height:44px; }
 }
+
+
+/* Ticket operations: denser rows, explicit filters and stable responsive controls. */
+.operations-workspace .ticket-workspace { border-radius:10px; min-width:0; }
+.ticket-view-toolbar { display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid var(--line); padding:0 12px; min-height:49px; }
+.ticket-view-toolbar .tabs { border:0; padding:0; min-width:0; }
+.ticket-view-toolbar .tabs a { min-height:48px; font-size:13px; font-weight:700; }
+.ticket-view-label { color:var(--secondary); font-size:13px; font-weight:700; padding-inline:3px; }
+.ticket-density { display:flex; gap:2px; background:var(--surface-subtle); padding:3px; border:1px solid var(--line); border-radius:7px; flex:none; }
+.ticket-density button { display:grid; place-items:center; width:32px; min-height:32px; padding:0; border:1px solid transparent; background:transparent; color:var(--secondary); border-radius:5px; }
+.ticket-density button[aria-pressed="true"] { color:var(--primary); background:var(--primary-soft); border-color:var(--primary-border); }
+.operations-workspace .ticket-filters { display:grid; grid-template-columns:minmax(190px,2fr) repeat(3,minmax(106px,1fr)) minmax(106px,1fr) minmax(116px,1fr) auto; gap:8px; padding:11px 13px; align-items:stretch; }
+.operations-workspace .ticket-filters > * { width:100%; min-width:0; }
+.operations-workspace .ticket-filters select,.operations-workspace .ticket-filters input { font-size:13px; font-weight:550; min-height:40px; }
+.operations-workspace .ticket-filters select { padding-inline:8px; }
+.operations-workspace .ticket-filters > button { display:flex; align-items:center; gap:6px; justify-content:center; padding-inline:10px; font-size:12px; font-weight:700; }
+.ticket-active-filters { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:9px 13px; border-bottom:1px solid var(--line); }
+.ticket-active-filters > strong { font-size:11px; font-weight:700; color:var(--secondary); }
+.ticket-active-filters button { display:inline-flex; align-items:center; min-width:0; max-width:100%; gap:7px; min-height:30px; padding:4px 8px; border-radius:5px; border:1px solid var(--primary-border); background:var(--primary-soft); color:var(--primary); font-size:12px; font-weight:650; }
+.ticket-active-filters button span { min-width:0; overflow-wrap:anywhere; text-align:left; }
+.ticket-active-filters button svg { flex:none; }
+.operations-workspace .ticket-results { padding:10px 14px; font-size:12px; gap:8px; }
+.ticket-results strong { color:var(--text-primary); font-weight:750; }
+.ticket-result-range,.ticket-view-scope { color:var(--text-muted); font-weight:550; }
+.operations-workspace .ticket-workspace .ticket-table th { font-size:12px; font-weight:750; padding:11px 14px; }
+.operations-workspace .ticket-workspace .ticket-table td { vertical-align:middle; padding:9px 14px; }
+.operations-workspace .ticket-workspace .ticket-table .ref { font-size:11px; font-weight:650; }
+.operations-workspace .ticket-workspace .ticket-table .subject { font-size:14px; font-weight:700; line-height:1.35; }
+.operations-workspace .ticket-workspace .ticket-table .ticket-context { font-size:12px; font-weight:550; line-height:1.35; }
+.operations-workspace .ticket-workspace .ticket-table .chip { font-size:12px; padding:4px 8px; font-weight:650; }
+.operations-workspace .ticket-workspace .table-assignee { font-size:13px; font-weight:600; }
+.operations-workspace .ticket-workspace .ticket-table .unassigned-pill { font-size:12px; font-weight:600; }
+.operations-workspace .ticket-workspace[data-density="compact"] .ticket-table .ticket-reference { display:inline; margin-right:9px; white-space:nowrap; }
+.operations-workspace .ticket-workspace[data-density="compact"] .ticket-table .subject { display:inline; }
+.operations-workspace .ticket-workspace[data-density="compact"] .ticket-table td:first-child > strong { display:inline; }
+.operations-workspace .ticket-workspace[data-density="compact"] .ticket-table td:first-child > small { display:block; margin-top:4px; }
+.operations-workspace .ticket-workspace[data-density="comfortable"] .ticket-table td { padding-block:15px; }
+.operations-workspace .ticket-workspace .ticket-table tbody tr:hover { background:var(--studio-hover); }
+@media(max-width:1350px) {
+  .operations-workspace .ticket-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .operations-workspace .ticket-filters .search { grid-column:span 2; }
+}
+@media(max-width:767px) {
+  .operations-workspace .ticket-filters { grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; }
+  .operations-workspace .ticket-filters .search { grid-column:1 / -1; }
+  .operations-workspace .ticket-filters :is(select,input,button) { min-height:44px; }
+  .ticket-density { display:none; }
+  .ticket-active-filters { padding:9px 10px; }
+  .ticket-active-filters button { min-height:36px; }
+  .operations-workspace .ticket-workspace .ticket-table td,.operations-workspace .ticket-workspace[data-density="comfortable"] .ticket-table td { padding:0; }
+  .operations-workspace .ticket-workspace .ticket-table tr { padding:13px 12px; gap:9px; }
+  .operations-workspace .ticket-workspace .ticket-table .ticket-reference { display:block !important; margin:0 0 3px; }
+  .operations-workspace .ticket-workspace .ticket-table .subject { display:block !important; font-size:14px; }
+  .ticket-view-scope { display:none; }
+}

@@ -581,3 +581,35 @@ test("operations workspace preserves metric links, accessible navigation and dai
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
+
+
+test("ticket workspace supports compact density and independently removable URL filters",async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("admin@resolveit.example");
+  await page.getByLabel("Password",{exact:true}).fill(process.env.DEMO_PASSWORD!);
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await page.getByRole("link",{name:"All tickets",exact:true}).click();
+  const queue=page.getByRole("region",{name:"Ticket management"});
+  await expect(queue.getByRole("table",{name:"Support tickets"})).toBeVisible();
+  await expect(queue).toHaveAttribute("data-density","compact");
+  await queue.getByRole("button",{name:"Comfortable rows"}).click();
+  await expect(queue).toHaveAttribute("data-density","comfortable");
+  await queue.getByRole("button",{name:"Compact rows"}).click();
+  await queue.getByLabel("Filter status").selectOption("OPEN_WORK");
+  await queue.getByLabel("Filter priority").selectOption("P2");
+  await expect(queue.getByRole("button",{name:"Remove Status: Open work"})).toBeVisible();
+  await queue.getByRole("button",{name:"Remove Priority: P2 High"}).click();
+  await expect(queue.getByLabel("Filter priority")).toHaveValue("");
+  await expect(queue.getByLabel("Filter status")).toHaveValue("OPEN_WORK");
+  await queue.getByRole("button",{name:"Clear filters",exact:true}).click();
+  await expect(queue.getByLabel("Filter status")).toHaveValue("");
+  await queue.getByLabel("Search tickets").fill("no-match-resolveit-qa-000");
+  await expect(queue.getByText("No tickets match your filters",{exact:true})).toBeVisible();
+  await queue.getByRole("button",{name:"Clear filters",exact:true}).click();
+  await expect(queue.getByRole("table",{name:"Support tickets"})).toBeVisible();
+  for(const width of [320,390,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});
