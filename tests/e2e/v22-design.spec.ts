@@ -505,3 +505,20 @@ test("precision: workflow illustration retains a readable aspect ratio across th
   const dimensions=await path.boundingBox();
   expect(dimensions!.height).toBeGreaterThan(48);
 });
+
+
+test("precision V2 editorial sections retain useful links and responsive layout",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  const features=page.locator("#features");
+  await expect(features.locator(".landing-feature")).toHaveCount(4);
+  await expect(features.locator(".feature-action")).toHaveCount(4);
+  const teams=page.locator("#teams");
+  await expect(teams.locator(".landing-role")).toHaveCount(3);
+  await teams.getByRole("link",{name:"Explore role-based actions"}).click();
+  await expect(page).toHaveURL(/#simulation$/);
+  for(const width of [320,390,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});

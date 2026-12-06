@@ -67,19 +67,19 @@ export function LandingJourney() {
     <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">03 / THE WORKFLOW</span><h2>Follow a request. See the difference.</h2><p>Four connected stages, one clear history. Follow an illustrative incident from submission to closure.</p></div>
     <div className="journey-layout">
       <div className="journey-visual">
-        <div className="journey-top"><span><ShieldCheck size={18} aria-hidden="true"/> RESOLUTION PATH</span><span>Sample incident</span></div>
+        <div className="journey-top"><span><ShieldCheck size={18} aria-hidden="true"/> RESOLUTION PATH</span><span>Sample incident</span></div><div className="journey-editorial-title"><div><span>INCIDENT LIFECYCLE</span><strong>{scene.title}</strong></div><span className="journey-index">0{step+1}<small>/ 04</small></span></div>
         <svg className="journey-path" viewBox="0 0 360 92" aria-hidden="true">
           <path d="M30 36H330" className="journey-track" fill="none" strokeWidth="3"/>
           <path d="M30 36H330" pathLength="1" className="journey-trace" style={{strokeDashoffset:1-step/3}} fill="none" strokeWidth="3"/>
           {chapters.map(({title,icon:Icon},index)=><g key={title} transform={`translate(${30+index*100},36)`} className="journey-node" data-reached={index<=step} data-active={index===step}><circle r="22"/><g transform="translate(-10,-10)"><Icon width={20} height={20}/></g><text y="40" textAnchor="middle">{["Report","Assign","Resolve","Close"][index]}</text></g>)}
         </svg>
-        <div className="journey-record" key={step}>
+        <div className="journey-record">
           <div className="journey-record-top"><code>RIT-000128</code><span data-stage={step}>{scene.status}</span></div>
           <h3>VPN connection issue</h3>
-          <p>{scene.detail}</p>
-          <div className="journey-record-event"><SceneIcon size={20} aria-hidden="true"/><div><strong>{scene.event}</strong><span>{scene.role}</span></div></div>
+          <p key={step} className="journey-detail">{scene.detail}</p>
+          <div key={step} className="journey-record-event"><SceneIcon size={20} aria-hidden="true"/><div><strong>{scene.event}</strong><span>{scene.role}</span></div></div>
         </div>
-        <div className="journey-controls" role="group" aria-label="Resolution story stages">{chapters.map((item,index)=><button key={item.title} type="button" aria-label={item.title} aria-pressed={index===step} onClick={()=>select(index)}>{String(index+1).padStart(2,"0")}</button>)}</div>
+        <div className="journey-controls" role="group" aria-label="Resolution story stages">{chapters.map((item,index)=><button key={item.title} type="button" aria-label={item.title} aria-pressed={index===step} onClick={()=>select(index)}><span>{String(index+1).padStart(2,"0")}</span><strong>{["Report","Assign","Resolve","Close"][index]}</strong></button>)}</div>
         <p className="journey-caption">{scrollDriven?"Scroll to follow the incident, or choose a stage.":"Choose a stage to follow the incident."} · No live records</p>
       </div>
       <div className="journey-chapters">{chapters.map(({title,role,text,icon:Icon},index)=><article className="journey-chapter" key={title} data-journey-chapter={index} data-active={index===step}>
