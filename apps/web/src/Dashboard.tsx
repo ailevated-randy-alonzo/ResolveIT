@@ -151,6 +151,8 @@ export default function Dashboard() {
         : "Your requests";
 
   const activityTotal = d.activity.reduce((sum, item) => sum + item.count, 0);
+  const completed = d.status.RESOLVED + d.status.CLOSED;
+  const completedShare = total ? Math.round((completed / total) * 100) : 0;
 
   return (
     <>
@@ -160,16 +162,18 @@ export default function Dashboard() {
         Workspace metrics <span className="divider" aria-hidden="true" />{" "}
         <span>{scope}</span>
       </div>
-      <div className="stats">
+      <div className="stats console-stats">
         {stats.map(({ icon: I, ...s }) => (
           <Link className="stat" key={s.name} to={s.to}>
-            <span className={"icon-tile " + s.color} aria-hidden="true">
-              <I />
-            </span>
-            <div>
+            <div className="console-stat-title">
               <span>{s.name}</span>
-              <strong>{s.value}</strong>
+              <span className={"icon-tile " + s.color} aria-hidden="true"><I /></span>
             </div>
+            <div className="console-stat-value">
+              <strong>{s.value}</strong>
+              <small aria-hidden="true">{s.name === "Total tickets" ? scope : total ? `${Math.round(s.value / total * 100)}% of active records` : "No records"}</small>
+            </div>
+            <span className="console-stat-meter" aria-hidden="true"><span className={s.color} style={{ width: `${total ? s.value / total * 100 : 0}%` }} /></span>
             <ArrowRight className="stat-arrow" aria-hidden="true" />
           </Link>
         ))}
@@ -181,7 +185,7 @@ export default function Dashboard() {
           <ArrowRight aria-hidden="true" />
         </Link>
       )}
-      <div className="charts">
+      <div className="charts console-charts">
         <section className="panel">
           <div className="panel-head">
             <div>
@@ -201,7 +205,7 @@ export default function Dashboard() {
               >
                 <CartesianGrid
                   vertical={false}
-                  stroke="#e2e8f0"
+                  stroke="var(--chart-grid)"
                   strokeDasharray="3 3"
                 />
                 <XAxis
@@ -209,7 +213,7 @@ export default function Dashboard() {
                   tickFormatter={formatUtcDay}
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: "#475569", fontSize: 12 }}
+                  tick={{ fill: "var(--secondary)", fontSize: 12 }}
                 />
                 <YAxis
                   width={40}
@@ -217,29 +221,33 @@ export default function Dashboard() {
                   allowDecimals={false}
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: "#475569", fontSize: 12 }}
+                  tick={{ fill: "var(--secondary)", fontSize: 12 }}
                 />
                 <Tooltip
                   isAnimationActive={false}
                   labelFormatter={(label) => formatUtcDay(String(label)) + " (UTC)"}
+                  labelStyle={{ color: "var(--text-primary)" }}
+                  itemStyle={{ color: "var(--text-primary)" }}
                   contentStyle={{
-                    borderRadius: 8,
-                    border: "1px solid #e2e8f0",
+                    borderRadius: 4,
+                    border: "1px solid var(--line-strong)",
+                    backgroundColor: "var(--surface)",
+                    color: "var(--text-primary)",
                     fontSize: 12.5,
-                    boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+                    boxShadow: "var(--shadow-md)",
                   }}
                 />
                 <Area
                   dataKey="count"
                   name="Tickets created"
                   type="linear"
-                  stroke="#1d4ed8"
+                  stroke="var(--chart-line)"
                   strokeWidth={2.25}
-                  fill="#dbeafe"
-                  fillOpacity={0.55}
+                  fill="var(--chart-fill)"
+                  fillOpacity={0.18}
                   isAnimationActive={false}
-                  dot={{ r: 3, fill: "#ffffff", strokeWidth: 2 }}
-                  activeDot={{ r: 5, fill: "#1d4ed8" }}
+                  dot={{ r: 3, fill: "var(--chart-dot)", strokeWidth: 2 }}
+                  activeDot={{ r: 5, fill: "var(--chart-line)" }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -288,6 +296,7 @@ export default function Dashboard() {
           </div>
         </section>
       </div>
+      <div className="console-lower">
       <section className="panel recent">
         <div className="panel-head">
           <div>
@@ -300,7 +309,7 @@ export default function Dashboard() {
         </div>
         <TicketTable rows={d.recent} returnTo="/app/dashboard" />
       </section>
-      <section className="panel">
+      <section className="panel console-priorities">
         <div className="panel-head">
           <div>
             <h2>Priority breakdown</h2>
@@ -318,10 +327,17 @@ export default function Dashboard() {
                 <i aria-hidden="true" /> {p} {priorityNames[p]}
               </span>
               <strong>{d.priority[p]}</strong>
+              <progress className={"priority-meter " + p} aria-label={`${p} ${priorityNames[p]}`} max={total || 1} value={d.priority[p]} />
             </Link>
           ))}
         </div>
+        <div className="console-resolution">
+          <div className="console-resolution-head"><span>Resolved or closed share</span><strong>{total ? `${completedShare}%` : "—"}</strong></div>
+          <progress aria-label="Resolved or closed share" max={total || 1} value={completed} />
+          <small>{completed} of {total} active tickets</small>
+        </div>
       </section>
+      </div>
     </>
   );
 }

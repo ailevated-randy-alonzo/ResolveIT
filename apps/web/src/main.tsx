@@ -47,10 +47,16 @@ import {
   type User,
 } from "./lib";
 import { Auth } from "./Auth";
+import WorkspaceNavigator from "./WorkspaceNavigator";
+import Landing from "./Landing";
 import { TicketList, TicketDetail, NewTicket } from "./TicketPages";
 import { Knowledge, ArticleEditor, ArticlePage } from "./Knowledge";
 import { Admin, Notifications, Settings } from "./Manage";
+import "@fontsource-variable/inter";
 import "./styles.css";
+import { initializeTheme, ThemeToggle } from "./theme";
+
+initializeTheme();
 
 const Dashboard = lazy(() => import("./Dashboard"));
 
@@ -408,6 +414,12 @@ function Workspace({
             ))}
           </nav>
           <div className="topbar-actions">
+            <WorkspaceNavigator items={[
+              ...main.map((item) => ({ ...item, group: "Workspace" })),
+              ...(role === "ADMIN" ? admin.map((item) => ({ ...item, group: "Administration" })) : []),
+              ...account.map((item) => ({ ...item, group: "Account" })),
+            ]} />
+            <ThemeToggle />
             <NavLink
               className="top-notice"
               to="/app/notifications"
@@ -558,6 +570,7 @@ function App() {
     return () => window.removeEventListener("expired", off);
   }, []);
 
+  if (loc.pathname === "/") return <Landing signedIn={Boolean(user)} />;
   if (error) return <State error={error} retry={() => void init()} />;
   if (user === undefined) {
     return loc.pathname.startsWith("/app") ? <ShellSkeleton /> : <State />;
@@ -582,10 +595,6 @@ function App() {
   return (
     <Account.Provider value={user ? { user, update: setUser, logout } : null}>
       <Routes>
-        <Route
-          path="/"
-          element={<Navigate to={user ? "/app/dashboard" : "/login"} replace />}
-        />
         {["login", "register"].map((s) => (
           <Route
             key={s}

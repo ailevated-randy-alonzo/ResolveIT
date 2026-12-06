@@ -323,13 +323,7 @@ export function ArticlePage() {
       </Link>
       <Header
         title={a.title}
-        sub={
-          a.category.name +
-          " · " +
-          a.author.name +
-          " · Updated " +
-          day(a.updatedAt)
-        }
+        sub="Knowledge base · Troubleshooting guide"
         action={
           can && (
             <div className="actions">

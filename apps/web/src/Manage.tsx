@@ -284,13 +284,13 @@ export function Admin({
                               : row.action}
                         </strong>
                       </td>
-                      <td>{row.actor.name}</td>
+                      <td><span className="table-assignee"><span className="assignee-avatar" aria-hidden="true">{initials(row.actor.name)}</span><span>{row.actor.name}</span></span></td>
                       <td>
-                        <div>
-                          <strong>
+                        <div className="audit-record">
+                          <strong className={row.targetType === "Ticket" && row.targetLabel ? "audit-ticket-reference" : undefined}>
                             {row.targetLabel ?? "Record unavailable"}
                           </strong>
-                          <small>{row.targetType}</small>
+                          <small className="audit-type">{row.targetType}</small>
                           <details>
                             <summary>Record ID</summary>
                             <small style={{ overflowWrap: "anywhere" }}>

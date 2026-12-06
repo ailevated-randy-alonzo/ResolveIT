@@ -41,6 +41,7 @@ import {
   useAccount,
   useData,
   time,
+  initials,
   type Row,
   type Detail,
   type Person,
@@ -580,7 +581,7 @@ function Conversation({ t }: { t: Detail }) {
     current = history ? events : comments;
 
   return (
-    <section className="panel">
+    <section className={"panel incident-conversation" + (internal ? " internal-notes" : "")}>
       <div className="tabs">
         {(t.permissions.internal
           ? ["Conversation", "Internal notes", "Timeline"]
@@ -619,7 +620,7 @@ function Conversation({ t }: { t: Detail }) {
             events.data.map((e) => (
               <article className="entry" key={e.id}>
                 <div className="entry-head">
-                  <strong>{e.eventType}</strong>
+                  <strong className="entry-identity"><span className="assignee-avatar" aria-hidden="true"><History size={14} /></span>{e.eventType}</strong>
                   <small>
                     {e.actor.name} · {time(e.createdAt)}
                   </small>
@@ -649,7 +650,7 @@ function Conversation({ t }: { t: Detail }) {
           comments.data.map((c) => (
             <article className="entry" key={c.id}>
               <div className="entry-head">
-                <strong>{c.author.name}</strong>
+                <strong className="entry-identity"><span className="assignee-avatar" aria-hidden="true">{initials(c.author.name)}</span>{c.author.name}</strong>
                 <small>{time(c.createdAt)}</small>
               </div>
               <p>{c.body}</p>
@@ -757,14 +758,16 @@ export function TicketDetail() {
         {t.archivedAt ? " · Archived" : ""}
       </div>
       <Header title={t.subject} />
-      <div className="detail-grid">
+      <section className="panel incident-summary" aria-label="Incident summary">
+        <div><small>Status</small><StatusChip value={t.status} /></div>
+        <div><small>Priority</small><PriorityChip value={t.priority} /></div>
+        <div><small>Category</small><strong>{t.category.name}</strong></div>
+        <div><small>Created</small><strong>{time(t.createdAt)}</strong></div>
+      </section>
+      <div className="detail-grid console-detail">
         <div>
           <section className="panel pad">
-            <div className="chips">
-              <StatusChip value={t.status} />
-              <PriorityChip value={t.priority} />
-            </div>
-            <h2>Description</h2>
+            <div className="incident-section-heading"><MessageSquare aria-hidden="true" /><h2>Description</h2></div>
             <p className="prose">{t.description}</p>
             {t.resolutionSummary && (
               <div className="resolution">
@@ -776,16 +779,14 @@ export function TicketDetail() {
           <Conversation t={t} />
         </div>
         <aside>
-          <section className="panel pad">
+          <section className="panel pad incident-properties">
             <h2>Ticket details</h2>
             <dl className="metadata">
               {Object.entries({
                 Requester: t.requester.name,
                 Assignee: t.assignee?.name ?? "Unassigned",
-                Category: t.category.name,
-                Impact: t.impact,
-                Urgency: t.urgency,
-                Created: time(t.createdAt),
+                Impact: t.impact[0] + t.impact.slice(1).toLowerCase(),
+                Urgency: t.urgency[0] + t.urgency.slice(1).toLowerCase(),
               }).map(([k, v]) => (
                 <div key={k}>
                   <dt>{k}</dt>
@@ -800,6 +801,7 @@ export function TicketDetail() {
               ))}
             </dl>
             <div className="vertical-actions">
+              <h3>Available actions</h3>
               {t.permissions.edit && (
                 <button type="button" onClick={() => set("Edit ticket")}>
                   Edit ticket
@@ -833,6 +835,7 @@ export function TicketDetail() {
               {user.role === "ADMIN" && t.status === "CLOSED" && (
                 <button
                   type="button"
+                  className={t.archivedAt ? undefined : "archive-action"}
                   onClick={() =>
                     set(t.archivedAt ? "Restore ticket" : "Archive ticket")
                   }

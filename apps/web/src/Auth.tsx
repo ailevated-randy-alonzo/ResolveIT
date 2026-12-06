@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { register, login } from "../../../packages/shared/src/domain";
 import { api, Brand, setToken, useAction, type User } from "./lib";
+import { ThemeToggle } from "./theme";
 
 export function Password({
   label = "Password",
@@ -64,25 +65,9 @@ export function Auth({
   return (
     <main className="auth">
       <aside className="auth-art">
-        <Brand />
+        <Link to="/" className="auth-home" aria-label="ResolveIT home"><Brand /></Link>
         <div className="art-content">
-          <div className="route-diagram" aria-hidden="true">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="orbit orbit-three" />
-            <span className="node n1">
-              <Ticket />
-            </span>
-            <span className="node n2">
-              <Headphones />
-            </span>
-            <span className="node n3">
-              <CheckCheck />
-            </span>
-            <span className="central">
-              <img src="/mark.svg" alt="" />
-            </span>
-          </div>
+          <span className="auth-kicker">IT service operations</span>
           <h2>
             Report.
             <br />
@@ -91,15 +76,36 @@ export function Auth({
             <em>Restore.</em>
           </h2>
           <p>One workspace for IT requests, conversations, and resolutions.</p>
+          <div className="auth-flow" aria-hidden="true">
+            <span className="auth-flow-caption">The support lifecycle</span>
+            <div className="auth-flow-step">
+              <Ticket />
+              <strong>01 / Report</strong>
+              <small>Submit a request</small>
+            </div>
+            <div className="auth-flow-step">
+              <Headphones />
+              <strong>02 / Resolve</strong>
+              <small>Manage the incident</small>
+            </div>
+            <div className="auth-flow-step">
+              <CheckCheck />
+              <strong>03 / Restore</strong>
+              <small>Confirm resolution</small>
+            </div>
+          </div>
         </div>
         <small>ResolveIT &nbsp; / &nbsp; Service desk</small>
       </aside>
       <section className="auth-form">
         <div className="auth-inner">
           <div className="mobile-brand">
-            <Brand />
+            <Link to="/" className="auth-home" aria-label="ResolveIT home"><Brand /></Link>
           </div>
-          <span className="eyebrow">Service desk</span>
+          <div className="auth-header">
+            <span className="eyebrow">Service desk</span>
+            <ThemeToggle />
+          </div>
           <h1>{signup ? "Create your account" : "Welcome back"}</h1>
           <p>
             {signup

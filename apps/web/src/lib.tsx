@@ -748,11 +748,13 @@ export function TicketTable({
                     {r.subject}
                   </Link>
                 )}
-                {queue && (
+                {queue ? (
                   <small>
                     Impact {r.impact.toLowerCase()} · Urgency{" "}
                     {r.urgency.toLowerCase()}
                   </small>
+                ) : (
+                  <small className="ticket-context">{r.category.name}{r.updatedAt ? ` · Updated ${day(r.updatedAt)}` : ""}</small>
                 )}
               </td>
               <td>
@@ -768,7 +770,7 @@ export function TicketTable({
                 {queue ? (
                   day(r.createdAt)
                 ) : r.assignee ? (
-                  r.assignee.name
+                  <span className="table-assignee"><span className="assignee-avatar" aria-hidden="true">{initials(r.assignee.name)}</span><span>{r.assignee.name}</span></span>
                 ) : (
                   <span className="unassigned-pill">Unassigned</span>
                 )}
