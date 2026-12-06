@@ -2573,9 +2573,15 @@ pre {
   *,
   *::before,
   *::after {
-    animation: none !important;
     scroll-behavior: auto !important;
     transition: none !important;
+  }
+  /* Only an explicit public-site effects opt-in can override the default.
+     Workspace and authentication animations still honor the OS preference. */
+  *:not(.landing[data-reveal-motion="on"] [data-scroll-reveal], .landing[data-reveal-motion="on"] [data-scroll-reveal] *),
+  *::before,
+  *::after {
+    animation: none !important;
   }
 }
 

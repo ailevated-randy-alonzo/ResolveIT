@@ -90,6 +90,6 @@ const profiles = [
 export function DeveloperProfiles() {
   return <section className="developer-footer" aria-label="Developer profiles">
     <div><span className="landing-kicker">BUILT &amp; DESIGNED BY</span><strong>Randy M. Alonzo</strong><p>Connect with the developer behind ResolveIT.</p></div>
-    <div className="developer-links">{profiles.map(({label,detail,href,icon:Icon})=><a key={label} href={href} target="_blank" rel="noopener noreferrer"><Icon size={22} aria-hidden="true"/><span><strong>{label}</strong><small>{detail}</small></span><ArrowUpRight size={16} aria-hidden="true"/><span className="sr-only"> (opens in a new tab)</span></a>)}</div>
+    <div className="developer-links">{profiles.map(({label,detail,href,icon:Icon})=><a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label + " (opens in a new tab)"}><Icon size={22} aria-hidden="true"/><span><strong>{label}</strong><small>{detail}</small></span><ArrowUpRight size={16} aria-hidden="true"/></a>)}</div>
   </section>;
 }

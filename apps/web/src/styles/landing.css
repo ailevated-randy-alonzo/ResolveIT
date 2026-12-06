@@ -1040,7 +1040,7 @@ html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
 .developer-links a { display: flex; align-items: center; gap: 9px; min-width: 0; border: 1px solid var(--panel-edge); border-radius: 8px; padding: 12px; background: var(--site-panel); color: var(--lp-heading); }
 .developer-links a:hover { border-color: var(--lp-accent); }
 .developer-links a > svg { flex: none; color: var(--lp-accent); }
-.developer-links a > span:not(.sr-only) { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.developer-links a > span { display: grid; flex: 1; min-width: 0; gap: 3px; }
 .developer-links strong { font-size: 14px; font-weight: 750; overflow-wrap: anywhere; }
 .developer-links small { font-size: 11px; font-weight: 550; color: var(--site-muted); }
 @media (max-width: 1000px) { .developer-footer { grid-template-columns: 1fr; } }
