@@ -108,7 +108,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
       </header>
       <main ref={content} id="landing-main" tabIndex={-1}>
         <section className="landing-hero landing-wrap" id="product">
-          <div className="landing-hero-copy">
+          <div className="landing-hero-copy" data-scroll-reveal="">
             <span className="landing-kicker"><span /> THE IT SERVICE OPERATIONS WORKSPACE</span>
             <h1>Resolve issues.<br/><em>Move work forward.</em></h1>
             <p>Bring tickets, people and knowledge into one focused workspace. From the first request to the final resolution, give IT support a clearer way to work.</p>

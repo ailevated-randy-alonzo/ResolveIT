@@ -295,48 +295,55 @@ main#content h2 { font-weight: 640; }
   .site-timeline span { font-size: 9px; }
 }
 
-/* Public-site motion: stable observed boxes, animated contents, no scroll listeners. */
+/* Public-site motion: replay on viewport entry; keep layout boxes stationary. */
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes landing-reveal-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes landing-reveal-rise {
+    from { translate: 0 36px; }
+    to { translate: 0 0; }
+  }
   .landing [data-scroll-reveal] {
-    --reveal-duration: 720ms;
+    --reveal-duration: 950ms;
     --reveal-ease: cubic-bezier(.22, 1, .36, 1);
     --reveal-delay: 0ms;
   }
   .landing [data-scroll-reveal][data-reveal-state="waiting"] {
     opacity: 0;
-    transition: none;
+    animation: none;
   }
   .landing [data-scroll-reveal][data-reveal-state="waiting"] > * {
-    translate: 0 22px;
-    transition: none;
+    translate: 0 36px;
+    animation: none;
   }
   .landing [data-scroll-reveal][data-reveal-state="shown"] {
-    opacity: 1;
-    transition: opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+    animation: landing-reveal-fade var(--reveal-duration) var(--reveal-ease) var(--reveal-delay) both;
   }
   .landing [data-scroll-reveal][data-reveal-state="shown"] > * {
-    translate: 0 0;
-    transition: translate var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+    animation: landing-reveal-rise var(--reveal-duration) var(--reveal-ease) var(--reveal-delay) both;
   }
   .landing-feature-grid > [data-scroll-reveal]:nth-child(even),
   .landing-role-grid > [data-scroll-reveal]:nth-child(2) {
-    --reveal-delay: 75ms;
+    --reveal-delay: 120ms;
   }
   .landing-role-grid > [data-scroll-reveal]:nth-child(3) {
-    --reveal-delay: 150ms;
+    --reveal-delay: 240ms;
   }
-  /* Keyboard navigation must never depend on animation timing. */
   .landing [data-scroll-reveal]:focus-within,
   .landing [data-scroll-reveal]:focus-within > * {
     opacity: 1;
     translate: none;
-    transition: none;
+    animation: none;
   }
   @media (max-width: 700px) {
+    .landing [data-scroll-reveal] {
+      --reveal-duration: 700ms;
+    }
     .landing .landing-feature-grid > [data-scroll-reveal],
     .landing .landing-role-grid > [data-scroll-reveal] {
       --reveal-delay: 0ms;
-      --reveal-duration: 520ms;
     }
   }
 }

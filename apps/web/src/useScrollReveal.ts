@@ -1,33 +1,46 @@
-import { useEffect, type RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 
 /**
- * Observe the stable layout box, not its animated children. Reset only after
- * the box leaves the viewport so entering from either direction can replay.
- * Without IntersectionObserver, content retains its normal visible state.
+ * Reveal only once a box enters the inner viewport, and re-arm only after
+ * it completely leaves the actual viewport. This keeps the animation visible
+ * to a reader instead of spending most of its duration below the screen.
  */
 export function useScrollReveal(root: RefObject<HTMLElement | null>) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!root.current || typeof IntersectionObserver === "undefined") return;
     const elements = Array.from(
       root.current.querySelectorAll<HTMLElement>("[data-scroll-reveal]"),
     );
-    const observer = new IntersectionObserver((entries) => {
+
+    const reveal = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        (entry.target as HTMLElement).dataset.revealState =
-          entry.isIntersecting ? "shown" : "waiting";
+        if (entry.isIntersecting) {
+          (entry.target as HTMLElement).dataset.revealState = "shown";
+        }
+      }
+    }, { rootMargin: "-8% 0px -12% 0px", threshold: 0 });
+
+    const reset = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          (entry.target as HTMLElement).dataset.revealState = "waiting";
+        }
       }
     }, { threshold: 0 });
 
     for (const element of elements) {
       const rect = element.getBoundingClientRect();
-      // Already-visible content is never hidden on mount.
+      // Initially visible sections enter immediately. Other sections wait
+      // until they reach the inner viewport from either scroll direction.
       element.dataset.revealState =
-        rect.bottom <= 0 || rect.top >= window.innerHeight ? "waiting" : "shown";
-      observer.observe(element);
+        rect.bottom > 0 && rect.top < window.innerHeight ? "shown" : "waiting";
+      reveal.observe(element);
+      reset.observe(element);
     }
 
     return () => {
-      observer.disconnect();
+      reveal.disconnect();
+      reset.disconnect();
       for (const element of elements) delete element.dataset.revealState;
     };
   }, [root]);

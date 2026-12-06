@@ -65,11 +65,13 @@ test("v2.2 landing sections reveal again when scrolling in either direction", as
   await expect(card).toHaveCSS("opacity", "0");
   await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await expect(card).toHaveAttribute("data-reveal-state", "shown");
+  await expect(card).toHaveCSS("animation-name", "landing-reveal-fade");
   await expect(card).toHaveCSS("opacity", "1");
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(card).toHaveAttribute("data-reveal-state", "waiting");
   await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await expect(card).toHaveAttribute("data-reveal-state", "shown");
+  await expect(card).toHaveCSS("animation-name", "landing-reveal-fade");
   await expect(card).toHaveCSS("opacity", "1");
 });
 
