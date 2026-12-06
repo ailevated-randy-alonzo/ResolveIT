@@ -361,13 +361,13 @@ main#content h2 { font-weight: 640; }
    outer boxes never move: only their contents animate. */
 html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
 
-  @keyframes landing-reveal-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes landing-reveal-fade { from { opacity: .86; } to { opacity: 1; } }
   @keyframes landing-reveal-rise {
     from { transform: translateY(var(--reveal-distance, 38px)); }
     to { transform: translateY(0); }
   }
   @keyframes lp-preview-enter {
-    from { transform: translateY(48px) scale(.965); }
+    from { transform: translateY(16px) scale(.99); }
     to { transform: translateY(0) scale(1); }
   }
   @keyframes lp-chart-draw {
@@ -379,13 +379,14 @@ html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
     to { transform: scaleX(1); }
   }
   .landing[data-reveal-motion="on"] [data-scroll-reveal] {
-    --reveal-duration: var(--motion-section, 750ms);
+    --reveal-duration: var(--motion-panel, 450ms);
     --reveal-ease: var(--motion-ease, cubic-bezier(.22, 1, .36, 1));
     --reveal-delay: 0ms;
-    --reveal-distance: 46px;
+    --reveal-distance: 18px;
   }
+  /* Content is readable even during fast scroll, before the reveal fires. */
   .landing[data-reveal-motion="on"] [data-scroll-reveal][data-reveal-state="waiting"] {
-    opacity: 0;
+    opacity: 1;
     animation: none;
   }
   .landing[data-reveal-motion="on"] [data-scroll-reveal][data-reveal-state="shown"] {
@@ -416,23 +417,32 @@ html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
     transform-origin: left;
     animation: lp-bar-grow var(--motion-section, 750ms) var(--reveal-ease) 220ms backwards;
   }
-  .landing-section-head { --reveal-distance: 34px; }
+  .landing-section-head { --reveal-distance: 14px; }
   .landing-feature-grid > [data-scroll-reveal]:nth-child(even),
   .landing-role-grid > [data-scroll-reveal]:nth-child(2) {
-    --reveal-delay: 110ms;
+    --reveal-delay: 45ms;
   }
-  .landing-role-grid > [data-scroll-reveal]:nth-child(3) { --reveal-delay: 220ms; }
-  /* A focused action must always be immediately visible. */
-  .landing[data-reveal-motion="on"] [data-scroll-reveal]:focus-within,
-  .landing[data-reveal-motion="on"] [data-scroll-reveal]:focus-within > * {
+  .landing-role-grid > [data-scroll-reveal]:nth-child(3) { --reveal-delay: 90ms; }
+  /* A focus/pointer interaction settles the entrance until the entire
+     section leaves the viewport. Unlike :focus-within, this is latched,
+     so replacing a focused control cannot replay its ancestor animation. */
+  .landing[data-reveal-motion="on"] [data-scroll-reveal][data-reveal-state="settled"],
+  .landing[data-reveal-motion="on"] [data-scroll-reveal][data-reveal-state="settled"] > * {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  /* The interactive lab is never faded or translated as a container. */
+  .landing[data-reveal-motion="on"] .lab-frame[data-scroll-reveal],
+  .landing[data-reveal-motion="on"] .lab-frame[data-scroll-reveal] > * {
     opacity: 1;
     transform: none;
     animation: none;
   }
   @media (max-width: 700px) {
     .landing[data-reveal-motion="on"] [data-scroll-reveal] {
-      --reveal-duration: 650ms;
-      --reveal-distance: 22px;
+      --reveal-duration: 350ms;
+      --reveal-distance: 10px;
     }
     .landing .landing-feature-grid > [data-scroll-reveal],
     .landing .landing-role-grid > [data-scroll-reveal] { --reveal-delay: 0ms; }

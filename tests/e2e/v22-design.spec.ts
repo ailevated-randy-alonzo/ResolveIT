@@ -62,7 +62,7 @@ test("v2.2 landing sections reveal again when scrolling in either direction", as
   await page.goto("/");
   const card = page.locator(".landing-feature").first();
   await expect(card).toHaveAttribute("data-reveal-state", "waiting");
-  await expect(card).toHaveCSS("opacity", "0");
+  await expect(card).toHaveCSS("opacity", "1");
   await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await expect(card).toHaveAttribute("data-reveal-state", "shown");
   await expect(card).toHaveCSS("animation-name", "landing-reveal-fade");
@@ -329,7 +329,8 @@ test("v2.2 explicit effects opt-in enables scroll reveal even when system motion
   const lab=page.locator(".lab-frame");
   await lab.evaluate(el=>el.scrollIntoView({block:"center"}));
   await expect(lab).toHaveAttribute("data-reveal-state","shown");
-  await expect(lab).toHaveCSS("animation-name","landing-reveal-fade");
+  await expect(lab).toHaveCSS("animation-name","none");
+  await expect(lab).toHaveCSS("opacity","1");
   await page.getByLabel("Interactive effects").selectOption("off");
   await expect(page.locator(".landing")).toHaveAttribute("data-reveal-motion","off");
   await expect(lab).toHaveCSS("opacity","1");
@@ -445,4 +446,62 @@ test("cinematic metric values and navigation indicator remain available with mot
   await nav.getByRole("link",{name:"Capabilities",exact:true}).click();
   await expect(nav).toHaveAttribute("data-indicator","on");
   await expect(nav.locator(".cinematic-nav-indicator")).toHaveCSS("opacity","1");
+});
+
+
+test("precision: simulator remains fully visible through focused control replacement", async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/");
+  const lab=page.locator(".lab-frame");
+  await lab.getByRole("button",{name:"Simulate submission"}).click();
+  const workflow=page.getByRole("region",{name:"Guided workflow simulator"});
+  // Sample every rendered frame during actual interaction; animation can
+  // otherwise finish before a single Playwright assertion sees the defect.
+  await lab.evaluate(el=>{
+    const monitor = { minimum:1, replayed:false, active:true };
+    (window as Window & {__labMonitor?:typeof monitor}).__labMonitor=monitor;
+    const sample=()=>{
+      if(!monitor.active)return;
+      monitor.minimum=Math.min(monitor.minimum,Number(getComputedStyle(el).opacity));
+      if(getComputedStyle(el).animationName!=="none")monitor.replayed=true;
+      requestAnimationFrame(sample);
+    };
+    sample();
+  });
+  await workflow.getByRole("button",{name:"Assign technician"}).click();
+  await workflow.getByRole("button",{name:"Technician",exact:true}).click();
+  await workflow.getByRole("button",{name:"Start work"}).click();
+  await workflow.getByRole("button",{name:"Mark resolved"}).click();
+  await workflow.getByRole("button",{name:"Requester",exact:true}).click();
+  await workflow.getByRole("button",{name:"Close ticket"}).click();
+  await expect(workflow.locator(".workflow-status")).toHaveText("Closed");
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const observed=await page.evaluate(()=>{
+    const monitor=(window as Window & {__labMonitor?:{minimum:number;replayed:boolean;active:boolean}}).__labMonitor!;
+    monitor.active=false;
+    return {minimum:monitor.minimum,replayed:monitor.replayed};
+  });
+  expect(observed.minimum).toBe(1);
+  expect(observed.replayed).toBe(false);
+  await expect(lab).toHaveAttribute("data-reveal-state","settled");
+});
+test("precision: workflow illustration retains a readable aspect ratio across themes and widths", async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  const path=page.locator("svg.journey-path");
+  for(const width of [320,390,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:900});
+    const dimensions=await path.evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return {width:box.width,height:box.height};
+    });
+    expect(dimensions.height).toBeGreaterThan(48);
+    expect(dimensions.width/dimensions.height).toBeCloseTo(360/92,1);
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.getByRole("button",{name:"Switch to light theme"}).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme","light");
+  const dimensions=await path.boundingBox();
+  expect(dimensions!.height).toBeGreaterThan(48);
 });

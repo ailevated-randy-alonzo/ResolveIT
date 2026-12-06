@@ -82,7 +82,7 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
       const rgb = dark ? "151,199,255" : "37,99,235";
       if (pointer.influence > 0.005) {
         const glow = context.createRadialGradient(pointer.followX, pointer.followY, 0, pointer.followX, pointer.followY, 190);
-        glow.addColorStop(0, `rgba(${rgb},${(dark ? 0.22 : 0.14) * pointer.influence})`);
+        glow.addColorStop(0, `rgba(${rgb},${(dark ? 0.13 : 0.08) * pointer.influence})`);
         glow.addColorStop(1, `rgba(${rgb},0)`);
         context.fillStyle = glow;
         context.fillRect(pointer.followX - 190, pointer.followY - 190, 380, 380);

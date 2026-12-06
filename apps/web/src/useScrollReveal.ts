@@ -19,15 +19,25 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>, mode: Parti
       for (const {element, rect, focused} of measurements) {
         const visible = Math.max(0, Math.min(rect.bottom, bottom) - Math.max(rect.top, top));
         let state = element.dataset.revealState;
-        if (focused) state = "shown";
-        else if (rect.bottom <= 0 || rect.top >= bottom) state = "waiting";
-        else if (initial || visible >= Math.min(100, rect.height * 0.23)) state = "shown";
+        if (focused) state = "settled";
+        else if (rect.bottom <= -32 || rect.top >= bottom + 32) state = "waiting";
+        else if (state !== "settled" && (initial || visible >= Math.min(36, rect.height * 0.10))) state = "shown";
         if (state && element.dataset.revealState !== state) element.dataset.revealState = state;
       }
     };
     const schedule = () => {
       if (!enabled() || frame) return;
       frame = requestAnimationFrame(() => { frame = 0; measure(); });
+    };
+    // Settle every reveal ancestor synchronously before a control can
+    // disappear or be replaced by a React state update.
+    const settle = (event: Event) => {
+      if (!enabled() || !(event.target instanceof Element)) return;
+      let ancestor = event.target.closest<HTMLElement>("[data-scroll-reveal]");
+      while (ancestor && main.contains(ancestor)) {
+        ancestor.dataset.revealState = "settled";
+        ancestor = ancestor.parentElement?.closest<HTMLElement>("[data-scroll-reveal]") ?? null;
+      }
     };
     const configure = () => {
       if (frame) cancelAnimationFrame(frame);
@@ -39,7 +49,8 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>, mode: Parti
     configure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    main.addEventListener("focusin", schedule);
+    main.addEventListener("focusin", settle);
+    main.addEventListener("pointerdown", settle, { capture: true, passive: true });
     motion.addEventListener("change", configure);
     const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : undefined;
     resize?.observe(main);
@@ -48,7 +59,8 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>, mode: Parti
       resize?.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      main.removeEventListener("focusin", schedule);
+      main.removeEventListener("focusin", settle);
+      main.removeEventListener("pointerdown", settle, true);
       motion.removeEventListener("change", configure);
       delete landing.dataset.revealMotion;
       for (const element of elements) delete element.dataset.revealState;

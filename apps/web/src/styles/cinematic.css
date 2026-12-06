@@ -14,7 +14,8 @@
 .journey-visual { scroll-margin-top:145px; min-width:0; border:2px solid #54749c; border-radius:14px; padding:22px; background:#101e31; color:#edf5ff; box-shadow:0 5px 0 #08132655,0 15px 38px #102b4d20; }
 .journey-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:11px; font-weight:700; color:#afc8e9; letter-spacing:.045em; }
 .journey-top > span:first-child { display:flex; align-items:center; gap:7px; color:#a6caff; }
-.journey-path { width:100%; max-height:140px; display:block; margin:14px 0 4px; overflow:visible; }
+.landing svg.journey-path { width:100%; height:auto; aspect-ratio:360 / 92; max-height:none; display:block; margin:14px 0 4px; overflow:visible; }
+.landing .journey-path .journey-node svg { width:20px; height:20px; }
 .journey-track { stroke:#3b526e; }
 .journey-trace { stroke:#83b9ff; stroke-dasharray:1; stroke-linecap:round; }
 .journey-node { color:#a3bad7; }
@@ -73,7 +74,7 @@
 .landing .workflow-status[data-status="RESOLVED"],.landing .workflow-status[data-status="CLOSED"] { color:var(--semantic-green); }
 .landing .lab-result[data-submitted="true"] { border-color:var(--semantic-green); }
 .landing .lab-result[data-submitted="true"] > svg { color:var(--semantic-green); }
-@keyframes cinematic-in { from {opacity:.25;transform:translateY(7px)} to {opacity:1;transform:translateY(0)} }
+@keyframes cinematic-in { from {opacity:.84;transform:translateY(5px)} to {opacity:1;transform:translateY(0)} }
 @keyframes cinematic-check { from {transform:scale(.7);opacity:.3} to {transform:scale(1);opacity:1} }
 @keyframes cinematic-glow { from {background-position:0% 0%} to {background-position:100% 100%} }
 @media (prefers-reduced-motion:no-preference) {
@@ -86,7 +87,7 @@
   .landing[data-reveal-motion="on"] :is(.button,button,.feature-action,.developer-links a,.landing-links a) { transition:background-color var(--motion-micro),border-color var(--motion-micro),color var(--motion-micro),box-shadow var(--motion-micro),transform var(--motion-instant) var(--motion-ease); }
   .landing[data-reveal-motion="on"] :is(.button,.feature-action,.developer-links a):active { transform:translateY(1px); }
   .landing[data-reveal-motion="on"] :is(.button,.feature-action,.developer-links a) svg:last-child { transition:transform var(--motion-micro) var(--motion-ease); }
-  .landing[data-reveal-motion="on"] .client-frame[data-reveal-state="shown"] { background:linear-gradient(125deg,var(--site-panel) 20%,var(--site-inset) 55%,var(--site-panel) 85%);background-size:180% 180%;animation:landing-reveal-fade var(--motion-section) var(--motion-ease) both,cinematic-glow 6s ease-in-out forwards; }
+  .landing[data-reveal-motion="on"] .client-frame[data-reveal-state="shown"] { background:linear-gradient(125deg,var(--site-panel) 20%,var(--site-inset) 55%,var(--site-panel) 85%);background-size:180% 180%;animation:landing-reveal-fade var(--motion-panel) var(--motion-ease) both,cinematic-glow 6s ease-in-out forwards; }
   .landing[data-reveal-motion="on"] .faq-expanded details[open] > p { animation:cinematic-in var(--motion-component) var(--motion-ease) both; }
   .landing[data-reveal-motion="on"] .faq-expanded summary svg { transition:transform var(--motion-micro) var(--motion-ease); }
   .landing[data-reveal-motion="on"] :is(.faq-search,.lp-search-field):focus-within { box-shadow:0 0 0 3px color-mix(in srgb,var(--lp-accent) 20%,transparent); }
