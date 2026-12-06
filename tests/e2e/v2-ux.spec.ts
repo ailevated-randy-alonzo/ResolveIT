@@ -92,3 +92,87 @@ test("v2.0 knowledge base and account settings pass automated axe WCAG AA rules"
     ).toEqual([]);
   }
 });
+
+test("v2.1 dashboard KPI cards navigate to grouped ticket filters", async ({
+  page,
+}) => {
+  await login(page, "admin");
+
+  const groups = [
+    {
+      filter: "OPEN_WORK",
+      statuses: ["OPEN", "IN_PROGRESS"],
+    },
+    {
+      filter: "COMPLETED",
+      statuses: ["RESOLVED", "CLOSED"],
+    },
+  ];
+
+  for (const group of groups) {
+    const responsePromise = page.waitForResponse(
+      (response) => {
+        const url = new URL(response.url());
+
+        return (
+          url.pathname === "/api/v1/tickets" &&
+          url.searchParams.get("status") === group.filter &&
+          response.request().method() === "GET" &&
+          response.status() === 200
+        );
+      },
+    );
+
+    const card = page.locator(
+      `a[href="/app/tickets?status=${group.filter}"]`,
+    );
+
+    await expect(card.locator("strong")).toHaveText(/^\d+$/);
+
+    const expectedTotal = Number(
+      await card.locator("strong").innerText(),
+    );
+
+    await card.click();
+
+    const response = await responsePromise;
+    const body = await response.json();
+
+    expect(body.meta.total).toBe(expectedTotal);
+
+    await expect(page).toHaveURL(
+      new RegExp("status=" + group.filter),
+    );
+
+    await expect(
+      page.getByRole("combobox", { name: "Filter status" }),
+    ).toHaveValue(group.filter);
+
+    expect(
+      body.data.every((row: { status: string }) =>
+        group.statuses.includes(row.status),
+      ),
+    ).toBe(true);
+
+    await page.goBack();
+
+    await expect(
+      page.getByRole("heading", { name: "Service overview" }),
+    ).toBeVisible();
+  }
+
+  await page.getByRole("link", {
+    name: "All tickets",
+    exact: true,
+  }).click();
+
+  await page
+    .getByRole("combobox", { name: "Filter status" })
+    .selectOption("OPEN");
+
+  await expect(
+    page.getByRole("combobox", { name: "Filter status" }),
+  ).toHaveValue("OPEN");
+
+  await expect(page).toHaveURL(/status=OPEN$/);
+});

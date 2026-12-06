@@ -387,6 +387,142 @@ describe("PostgreSQL service desk", () => {
     await owner.send("post", "/notifications/read-all");
     expect((await owner.get("/notifications")).body.unread).toBe(0);
   }, 30000);
+  it("Supports grouped ticket filters while preserving access restrictions", async () => {
+    const fixtures = [];
+
+    for (const status of [
+      "OPEN",
+      "IN_PROGRESS",
+      "PENDING",
+      "RESOLVED",
+      "CLOSED",
+    ] as const) {
+      const id = await create();
+
+      const path = "/tickets/" + id;
+
+      expect(
+        (await admin.send("patch", path + "/assignment", {
+          assigneeId: techId,
+          version: await version(admin, id),
+        })).status,
+      ).toBe(200);
+
+      if (status !== "OPEN") {
+        expect(
+          (await change(tech, id, "IN_PROGRESS")).status,
+        ).toBe(200);
+      }
+
+      if (status === "PENDING") {
+        expect(
+          (await change(tech, id, "PENDING", {
+            reason: "Waiting for grouped filter fixture",
+          })).status,
+        ).toBe(200);
+      }
+
+      if (status === "RESOLVED" || status === "CLOSED") {
+        expect(
+          (await change(tech, id, "RESOLVED", {
+            resolutionSummary: "Verified grouped filter fixture",
+          })).status,
+        ).toBe(200);
+      }
+
+      if (status === "CLOSED") {
+        expect(
+          (await change(owner, id, "CLOSED")).status,
+        ).toBe(200);
+      }
+
+      fixtures.push({ id, status });
+    }
+
+    const archived = await create();
+
+    const archivedPath = "/tickets/" + archived;
+
+    expect(
+      (await admin.send("patch", archivedPath + "/assignment", {
+        assigneeId: techId,
+        version: await version(admin, archived),
+      })).status,
+    ).toBe(200);
+
+    expect(
+      (await change(tech, archived, "IN_PROGRESS")).status,
+    ).toBe(200);
+
+    expect(
+      (await change(tech, archived, "RESOLVED", {
+        resolutionSummary: "Verified archive fixture",
+      })).status,
+    ).toBe(200);
+
+    expect(
+      (await change(owner, archived, "CLOSED")).status,
+    ).toBe(200);
+
+    expect(
+      (await admin.send("post", archivedPath + "/archive", {
+        version: await version(admin, archived),
+      })).status,
+    ).toBe(200);
+
+    const groups = [
+      ["OPEN_WORK", ["OPEN", "IN_PROGRESS"]],
+      ["COMPLETED", ["RESOLVED", "CLOSED"]],
+    ] as const;
+
+    for (const [filter, statuses] of groups) {
+      for (const c of [admin, owner, tech]) {
+        const response = await c
+          .get("/tickets?status=" + filter + "&q=" + run + "&pageSize=100")
+          .expect(200);
+
+        const rows = response.body.data as {
+          id: string;
+          status: string;
+        }[];
+
+        expect(
+          rows.every((row) =>
+            (statuses as readonly string[]).includes(row.status),
+          ),
+        ).toBe(true);
+
+        for (const fixture of fixtures) {
+          expect(rows.some((row) => row.id === fixture.id)).toBe(
+            (statuses as readonly string[]).includes(fixture.status),
+          );
+        }
+
+        expect(rows.some((row) => row.id === archived)).toBe(false);
+      }
+
+      const restricted = await stranger
+        .get("/tickets?status=" + filter + "&q=" + run)
+        .expect(200);
+
+      expect(restricted.body.meta.total).toBe(0);
+    }
+
+    const single = await owner
+      .get("/tickets?status=OPEN&q=" + run + "&pageSize=100")
+      .expect(200);
+
+    expect(single.body.data.length).toBeGreaterThan(0);
+
+    expect(
+      single.body.data.every(
+        (row: { status: string }) => row.status === "OPEN",
+      ),
+    ).toBe(true);
+
+    await admin.get("/tickets?status=INVALID_STATUS").expect(422);
+  }, 30000);
+
   it("Populates the technician picker and published library without search terms", async () => {
     const users = await admin
       .get("/users?role=TECHNICIAN&active=true&pageSize=100")

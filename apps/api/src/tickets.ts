@@ -28,6 +28,8 @@ import {
   id,
   pageQuery,
   statuses,
+  statusFilters,
+  statusGroups,
   priorities,
   textField,
   type Actor,
@@ -132,7 +134,7 @@ export const tickets = Router();
 const listQuery = pageQuery
   .extend({
     q: textField(0, 150).optional(),
-    status: z.enum(statuses).optional(),
+    status: z.enum(statusFilters).optional(),
     priority: z.enum(priorities).optional(),
     categoryId: id.optional(),
     assigneeId: z.union([id, z.literal("none")]).optional(),
@@ -166,7 +168,10 @@ tickets.get("/", async (req, res) => {
       scope,
       {
         archivedAt: q.scope === "archived" ? { not: null } : null,
-        status: q.status,
+        status:
+          q.status === "OPEN_WORK" || q.status === "COMPLETED"
+            ? { in: statusGroups[q.status] }
+            : q.status,
         priority: q.priority,
         categoryId: q.categoryId,
         assigneeId: q.assigneeId === "none" ? null : q.assigneeId,

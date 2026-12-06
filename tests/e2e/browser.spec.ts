@@ -168,11 +168,16 @@ test("Dashboard fits five widths and mobile drawer supports keyboard navigation"
     await expect(
       page.getByRole("heading", { name: "Recent tickets" }),
     ).toBeVisible();
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+    await expect.poll(
+      () =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        ),
+      {
+        message: `Horizontal overflow at ${width}px`,
+        timeout: 5000,
+      },
+    ).toBeLessThanOrEqual(0);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   const menu = page.getByRole("button", { name: "Open menu" });

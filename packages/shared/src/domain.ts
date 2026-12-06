@@ -12,6 +12,19 @@ export const statuses = [
 ] as const;
 export type Role = (typeof roles)[number];
 export type Status = (typeof statuses)[number];
+
+export const statusFilters = [
+  ...statuses,
+  "OPEN_WORK",
+  "COMPLETED",
+] as const;
+
+export type StatusFilter = (typeof statusFilters)[number];
+
+export const statusGroups: Record<"OPEN_WORK" | "COMPLETED", Status[]> = {
+  OPEN_WORK: ["OPEN", "IN_PROGRESS"],
+  COMPLETED: ["RESOLVED", "CLOSED"],
+};
 export type Level = (typeof levels)[number];
 export type Priority = (typeof priorities)[number];
 export const priorityNames = {

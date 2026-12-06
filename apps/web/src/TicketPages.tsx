@@ -282,6 +282,10 @@ export function TicketList() {
               onChange={(e) => set("status", e.target.value)}
             >
               {flags("All statuses", statuses, (s) => statusNames[s])}
+              <optgroup label="Status groups">
+                <option value="OPEN_WORK">Open work</option>
+                <option value="COMPLETED">Resolved or closed</option>
+              </optgroup>
             </select>
           )}
           <select

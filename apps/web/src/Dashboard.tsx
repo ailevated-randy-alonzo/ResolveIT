@@ -126,7 +126,7 @@ export default function Dashboard() {
       value: d.status.OPEN + d.status.IN_PROGRESS,
       icon: Ticket,
       color: "purple",
-      to: "/app/tickets?status=OPEN",
+      to: "/app/tickets?status=OPEN_WORK",
     },
     {
       name: "Pending",
@@ -140,7 +140,7 @@ export default function Dashboard() {
       value: d.status.RESOLVED + d.status.CLOSED,
       icon: CheckCheck,
       color: "green",
-      to: "/app/tickets?status=RESOLVED",
+      to: "/app/tickets?status=COMPLETED",
     },
   ];
   const scope =
