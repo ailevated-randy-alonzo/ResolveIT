@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Brand, type User } from "./lib";
 import { ThemeToggle } from "./theme";
+import { PriorityLab, LandingFAQ, DeveloperProfiles } from "./LandingLab";
 
 const features = [
   { icon: Ticket, title: "Every ticket, accounted for", text: "Track requests from submission to closure. Prioritize incidents, assign technicians and keep conversations in context." },
@@ -158,13 +159,6 @@ const lifecycle = [
   { icon: CheckCheck, number: "03", title: "Restore", text: "Record the resolution and let the requester confirm closure.", detail: "Resolution confirmed" },
 ];
 
-const questions = [
-  ["What is ResolveIT?", "ResolveIT is an IT service desk for submitting, tracking, assigning and resolving support requests, with a searchable knowledge base and role-based workspaces."],
-  ["Who can use the workspace?", "Requesters can submit and follow their own tickets. Technicians manage support work and knowledge articles within their permissions. Administrators manage accounts, categories and audit history."],
-  ["Can I track the status of my request?", "Yes. Open your ticket to view its current status, public conversation and relevant recorded updates."],
-  ["Is the product preview connected to live ticket data?", "No. This public preview uses illustrative sample records. Sign in to access your real workspace and authorized records."],
-];
-
 function CapabilityVisual({ index }: { index: number }) {
   if (index === 0) return <div className="site-demo site-ticket" aria-hidden="true">
     <div className="site-demo-head"><code>RIT-000128</code><span className="site-tag amber">P2 High</span></div>
@@ -217,7 +211,6 @@ function IncidentStory() {
 
 export default function Landing({ signedIn, role }: { signedIn: boolean; role?: User["role"] }) {
   const content = useRef<HTMLElement>(null);
-  useScrollReveal(content);
   const progress = useScrollProgress();
   const [particleMotion, setParticleMotion] = useState<ParticleMotion>(() => {
     try {
@@ -225,6 +218,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
       return value === "on" || value === "off" ? value : "system";
     } catch { return "system"; }
   });
+  useScrollReveal(content, particleMotion);
   function changeParticleMotion(mode: ParticleMotion) {
     setParticleMotion(mode);
     try { localStorage.setItem("resolveit.particle-motion", mode); } catch { /* use the in-memory preference */ }
@@ -246,7 +240,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
         <div className="landing-scroll-track" aria-hidden="true"><div ref={progress} className="landing-scroll-progress" /></div>
         <div className="landing-wrap landing-nav">
           <Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link>
-          <nav aria-label="Product navigation" className="landing-links"><a href="#product-preview">Product</a><a href="#features">Capabilities</a><a href="#teams">For your team</a><a href="#how-it-works" className="landing-nav-extra">How it works</a></nav>
+          <nav aria-label="Product navigation" className="landing-links"><a href="#product-preview">Product</a><a href="#features">Capabilities</a><a href="#teams">For your team</a><a href="#how-it-works" className="landing-nav-extra">How it works</a><a href="#simulation" className="landing-nav-extra">Try demo</a><a href="#faq">FAQ</a></nav>
           <div className="landing-actions"><ThemeToggle /><Link className="landing-signin" to={destination}>{action}<ArrowUpRight aria-hidden="true" /></Link>{!signedIn && <Link className="button primary landing-start" to="/register">Get started<ArrowRight aria-hidden="true" /></Link>}</div>
         </div>
       </header>
@@ -289,24 +283,20 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
             </article>)}
           </div>
         </section>
+        <PriorityLab />
         <section id="teams" className="landing-section landing-wrap">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">04 / THE PEOPLE</span><h2>One workspace. Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">05 / THE PEOPLE</span><h2>One workspace. Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
           <div className="landing-role-grid">{roles.map(({ icon: Icon, title, text }, i) => <article className="landing-role" data-scroll-reveal="card" key={title}><span className="landing-role-number">0{i + 1} / ROLE</span><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p><ul className="landing-role-benefits">{[["Submit a support request", "Follow ticket progress", "Confirm resolution"], ["Claim and manage tickets", "Collaborate with internal notes", "Create troubleshooting guides"], ["Manage account access", "Organize ticket categories", "Review recorded audit events"]][i].map(benefit => <li key={benefit}><Check size={15} aria-hidden="true" />{benefit}</li>)}</ul></article>)}</div>
         </section>
         <section className="landing-section landing-wrap landing-confidence">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">05 / BUILT WITH INTENT</span><h2>Clarity at every level.</h2><p>Designed for accountable support, without losing sight of the people behind each request.</p></div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">06 / BUILT WITH INTENT</span><h2>Clarity at every level.</h2><p>Designed for accountable support, without losing sight of the people behind each request.</p></div>
           <div className="confidence-grid" data-scroll-reveal="">
             <div><LockKeyhole aria-hidden="true" /><strong>Role-based access</strong><span>Workspace actions follow your assigned role.</span></div>
             <div><Clock3 aria-hidden="true" /><strong>Traceable history</strong><span>Ticket events and administrative changes are recorded.</span></div>
             <div><BookOpen aria-hidden="true" /><strong>Shared knowledge</strong><span>Published guides make practical answers easier to find.</span></div>
           </div>
         </section>
-        <section id="faq" className="landing-section landing-wrap landing-faq">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">06 / QUESTIONS</span><h2>Good to know.</h2><p>A closer look at how ResolveIT works.</p></div>
-          <div className="landing-faq-list" data-scroll-reveal="">
-            {questions.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown aria-hidden="true" /></summary><p>{answer}</p></details>)}
-          </div>
-        </section>
+        <LandingFAQ />
         <section className="landing-wrap landing-bottom" data-scroll-reveal="closing"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Make support feel effortless.</h2><p>Report. Resolve. Restore. A focused workspace for the people who keep IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
       </main>
       <footer className="landing-footer">
@@ -324,6 +314,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
               <a href="#features">Platform capabilities</a>
               <a href="#teams">For your team</a>
               <a href="#how-it-works">How it works</a>
+              <a href="#simulation">Interactive simulation</a>
               <a href="#faq">Frequently asked questions</a>
             </nav>
             <nav className="footer-links" aria-label="Footer workspace">
@@ -346,10 +337,11 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
               <a href="#landing-top">Back to top <ArrowUp size={14} aria-hidden="true" /></a>
             </nav>
           </div>
+          <DeveloperProfiles />
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} ResolveIT. All rights reserved.</span>
             <span className="footer-tagline">Built for IT service operations</span>
-            <label className="footer-motion">Particle motion
+            <label className="footer-motion">Interactive effects
               <select value={particleMotion} onChange={(event) => {
                 const mode = event.target.value as ParticleMotion;
                 changeParticleMotion(mode);

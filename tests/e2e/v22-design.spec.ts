@@ -196,7 +196,7 @@ test("v2.2 footer links and optional particle motion work with reduced motion", 
   await expect(canvas).toHaveAttribute("data-motion", "off");
   await expect(footer.getByRole("navigation", { name: "Footer product" })).toBeVisible();
   await expect(footer.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/register");
-  const setting = footer.getByLabel("Particle motion");
+  const setting = footer.getByLabel("Interactive effects");
   await setting.selectOption("on");
   await expect(canvas).toHaveAttribute("data-motion", "on");
   await page.mouse.move(400, 250);
@@ -291,4 +291,44 @@ test("compact landing retains functional feature routes and clearable sample fil
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".lp-breakdown")).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("v2.2 priority simulator, FAQ search and developer profiles", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const lab = page.locator("#simulation");
+  await lab.getByLabel("Example scenario").selectOption("2");
+  await expect(lab.locator(".lab-priority")).toContainText("P1");
+  await lab.getByRole("button", { name: "Simulate submission" }).click();
+  await expect(lab.getByText("Simulated ticket created")).toBeVisible();
+  await lab.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(lab.locator(".lab-priority")).toContainText("P2");
+  const faq = page.locator("#faq");
+  await expect(faq.locator("details")).toHaveCount(18);
+  await faq.getByLabel("Topic", { exact: true }).selectOption("Tickets");
+  await expect(faq.locator("details")).toHaveCount(5);
+  await faq.getByLabel("Search frequently asked questions").fill("priority");
+  await expect(faq.locator("details")).toHaveCount(1);
+  const profiles = page.getByRole("region", { name: "Developer profiles" });
+  await expect(profiles.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/randy-m-alonzo/");
+  await expect(profiles.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/ailevated-randy-alonzo");
+  await expect(profiles.getByRole("link", { name: /AWS Builder Center/ })).toHaveAttribute("href", "https://builder.aws.com/community/@ranbyruz");
+  for (const width of [320,390,768,1440]) {
+    await page.setViewportSize({width,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});
+test("v2.2 explicit effects opt-in enables scroll reveal even when system motion is reduced", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await expect(page.locator(".landing")).toHaveAttribute("data-reveal-motion","off");
+  await page.getByRole("button",{name:"Enable interactive effects"}).click();
+  await expect(page.locator(".landing")).toHaveAttribute("data-reveal-motion","on");
+  const lab=page.locator(".lab-frame");
+  await lab.evaluate(el=>el.scrollIntoView({block:"center"}));
+  await expect(lab).toHaveAttribute("data-reveal-state","shown");
+  await expect(lab).toHaveCSS("animation-name","landing-reveal-fade");
+  await page.getByLabel("Interactive effects").selectOption("off");
+  await expect(page.locator(".landing")).toHaveAttribute("data-reveal-motion","off");
+  await expect(lab).toHaveCSS("opacity","1");
 });
