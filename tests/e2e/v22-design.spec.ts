@@ -148,6 +148,12 @@ test("v2.2 ambient particles render without capturing controls and respect reduc
     return false;
   })).toBe(true);
   await page.mouse.move(300, 250);
+  const follower = page.locator(".landing-cursor-follower");
+  await expect(follower).toHaveAttribute("data-active", "true");
+  await expect(follower).toHaveCSS("pointer-events", "none");
+  await page.mouse.move(600, 350);
+  await expect.poll(() => follower.evaluate((el) => Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m41 - 600))).toBeLessThan(2);
+  await page.mouse.move(300, 250);
   await expect.poll(() => canvas.evaluate((el) => {
     const c = el as HTMLCanvasElement;
     const ctx = c.getContext("2d");
@@ -158,7 +164,9 @@ test("v2.2 ambient particles render without capturing controls and respect reduc
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(canvas).toBeHidden();
+  await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute("data-motion", "off");
+  await expect(page.locator(".landing-cursor-follower")).toHaveAttribute("data-active", "false");
 });
 
 test("v2.2 smooth progress settles accurately after scrolling", async ({ page }) => {
@@ -176,4 +184,27 @@ test("v2.2 smooth progress settles accurately after scrolling", async ({ page })
       await bar.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a) - fraction,
     )).toBeLessThan(0.015);
   }
+});
+
+test("v2.2 footer links and optional particle motion work with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const canvas = page.locator(".landing-particles");
+  await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute("data-motion", "off");
+  await expect(footer.getByRole("navigation", { name: "Footer product" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/register");
+  const setting = footer.getByLabel("Particle motion");
+  await setting.selectOption("on");
+  await expect(canvas).toHaveAttribute("data-motion", "on");
+  await page.mouse.move(400, 250);
+  await expect(page.locator(".landing-cursor-follower")).toHaveAttribute("data-active", "true");
+  await setting.selectOption("off");
+  await expect(canvas).toHaveAttribute("data-motion", "off");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await footer.getByRole("link", { name: "Back to top" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
 });

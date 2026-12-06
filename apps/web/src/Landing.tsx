@@ -1,11 +1,11 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useScrollReveal } from "./useScrollReveal";
 import { useScrollProgress } from "./useScrollProgress";
-import LandingParticles from "./LandingParticles";
+import LandingParticles, { type ParticleMotion } from "./LandingParticles";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CheckCheck, ClipboardList,
-  Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity, ArrowDown,
+  Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity, ArrowDown, ArrowUp,
 } from "lucide-react";
 import { Brand } from "./lib";
 import { ThemeToggle } from "./theme";
@@ -97,10 +97,17 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
   const content = useRef<HTMLElement>(null);
   useScrollReveal(content);
   const progress = useScrollProgress();
+  const [particleMotion, setParticleMotion] = useState<ParticleMotion>(() => {
+    try {
+      const value = localStorage.getItem("resolveit.particle-motion");
+      return value === "on" || value === "off" ? value : "system";
+    } catch { return "system"; }
+  });
   const destination = signedIn ? "/app/dashboard" : "/login";
   const action = signedIn ? "Open workspace" : "Sign in";
   return (
-    <div className="landing">
+    <div className="landing" id="landing-top">
+      <LandingParticles mode={particleMotion} />
       <a className="skip" href="#landing-main">Skip to content</a>
       <header className="landing-header">
         <div className="landing-scroll-track" aria-hidden="true"><div ref={progress} className="landing-scroll-progress" /></div>
@@ -111,7 +118,6 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
         </div>
       </header>
       <main ref={content} id="landing-main" tabIndex={-1}>
-        <LandingParticles />
         <section className="landing-hero landing-wrap" id="product">
           <div className="landing-hero-copy" data-scroll-reveal="hero">
             <span className="landing-kicker"><span /> THE IT SERVICE OPERATIONS WORKSPACE</span>
@@ -134,7 +140,58 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
         </section>
         <section className="landing-wrap landing-bottom" data-scroll-reveal="closing"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Report. Resolve. Restore.</h2><p>A more focused way to manage the work that keeps IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
       </main>
-      <footer className="landing-footer"><div className="landing-wrap"><Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link><span>IT service operations · ResolveIT</span><Link to={destination}>{action}<ArrowUpRight aria-hidden="true" /></Link></div></footer>
+      <footer className="landing-footer">
+        <div className="landing-wrap footer-inner">
+          <div className="footer-grid">
+            <div className="footer-brand-block">
+              <Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link>
+              <p>Report. Resolve. Restore.</p>
+              <span>One focused workspace for IT requests, service operations and shared knowledge.</span>
+              <Link className="footer-workspace" to={destination}>{action}<ArrowUpRight size={15} aria-hidden="true" /></Link>
+            </div>
+            <nav className="footer-links" aria-label="Footer product">
+              <h3>Product</h3>
+              <a href="#product-preview">Workspace preview</a>
+              <a href="#features">Platform capabilities</a>
+              <a href="#teams">For your team</a>
+            </nav>
+            <nav className="footer-links" aria-label="Footer workspace">
+              <h3>Workspace</h3>
+              {signedIn ? <>
+                <Link to="/app/dashboard">Service overview</Link>
+                <Link to="/app/tickets">Tickets</Link>
+                <Link to="/app/settings">Account settings</Link>
+              </> : <>
+                <Link to="/login">Sign in</Link>
+                <Link to="/register">Create an account</Link>
+              </>}
+            </nav>
+            <nav className="footer-links" aria-label="Footer support">
+              <h3>Support</h3>
+              {signedIn ? <>
+                <Link to="/app/knowledge">Knowledge base</Link>
+                <Link to="/app/tickets/new">Submit a request</Link>
+              </> : <Link to="/login">Sign in for support</Link>}
+              <a href="#landing-top">Back to top <ArrowUp size={14} aria-hidden="true" /></a>
+            </nav>
+          </div>
+          <div className="footer-bottom">
+            <span>© {new Date().getFullYear()} ResolveIT. All rights reserved.</span>
+            <span className="footer-tagline">Built for IT service operations</span>
+            <label className="footer-motion">Particle motion
+              <select value={particleMotion} onChange={(event) => {
+                const mode = event.target.value as ParticleMotion;
+                setParticleMotion(mode);
+                try { localStorage.setItem("resolveit.particle-motion", mode); } catch { /* preference applies for this visit */ }
+              }}>
+                <option value="system">System preference</option>
+                <option value="on">On</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
