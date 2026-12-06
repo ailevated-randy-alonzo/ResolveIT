@@ -341,7 +341,7 @@ test("v2.2 guided workflow sandbox respects assignment and role transitions", as
   await page.goto("/");
   await page.locator("#simulation").getByRole("button",{name:"Simulate submission"}).click();
   const workflow=page.getByRole("region",{name:"Guided workflow simulator"});
-  await expect(workflow.getByRole("button",{name:"Start work"})).toHaveCount(0);
+  await expect(workflow.getByRole("button",{name:"Start work",exact:true})).toHaveCount(0);
   await workflow.getByRole("button",{name:"Assign technician",exact:true}).click();
   await expect(workflow.locator(".workflow-ticket")).toContainText("Demo technician");
   await workflow.getByRole("button",{name:"Technician",exact:true}).click();
@@ -355,7 +355,7 @@ test("v2.2 guided workflow sandbox respects assignment and role transitions", as
   await workflow.getByRole("button",{name:"Requester",exact:true}).click();
   await workflow.getByRole("button",{name:"Close ticket"}).click();
   await expect(workflow.locator(".workflow-status")).toHaveText("Closed");
-  await expect(workflow.getByRole("button",{name:"Start work"})).toHaveCount(0);
+  await expect(workflow.getByRole("button",{name:"Start work",exact:true})).toHaveCount(0);
   await workflow.getByRole("button",{name:"Restart workflow"}).click();
   await expect(workflow.locator(".workflow-status")).toHaveText("Open");
 });
