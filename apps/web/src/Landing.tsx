@@ -7,7 +7,7 @@ import {
   ArrowRight, ArrowUpRight, BookOpen, CheckCheck, ClipboardList,
   Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity, ArrowDown, ArrowUp, Check, ChevronDown, Clock3, LockKeyhole, Sparkles, Search, CircleCheck, MessageSquare,
 } from "lucide-react";
-import { Brand } from "./lib";
+import { Brand, type User } from "./lib";
 import { ThemeToggle } from "./theme";
 
 const features = [
@@ -116,7 +116,7 @@ function ProductPreview() {
                 <div className="lp-search-field"><Search size={16} aria-hidden="true"/><input aria-label="Search sample tickets" placeholder="Search sample tickets" value={query} onChange={event => setQuery(event.target.value)} /></div>
                 <select aria-label="Filter sample ticket status" value={status} onChange={event => setStatus(event.target.value)}>{["All statuses", "Open", "In progress", "Resolved"].map(value => <option key={value}>{value}</option>)}</select>
               </div>
-              <p className="lp-result-count" role="status">{visibleTickets.length} of {sampleTickets.length} example tickets</p>
+              <div className="lp-results"><p className="lp-result-count" role="status">{visibleTickets.length} of {sampleTickets.length} example tickets</p>{(query || status !== "All statuses") && <button type="button" onClick={() => {setQuery(""); setStatus("All statuses");}}>Clear filters</button>}</div>
               <div className="lp-sample-table">
                 <div className="lp-sample-table-head"><span>Ticket</span><span>Priority</span><span>Status</span><span>Assignee</span></div>
                 {visibleTickets.map((ticket) => <div className="lp-sample-row" key={ticket.reference}>
@@ -133,7 +133,7 @@ function ProductPreview() {
                 <div className="lp-search-field"><Search size={16} aria-hidden="true"/><input aria-label="Search sample guides" placeholder="Find troubleshooting guides" value={query} onChange={event => setQuery(event.target.value)} /></div>
                 <select aria-label="Filter sample guide category" value={category} onChange={event => setCategory(event.target.value)}>{["All categories", ...guides.map(guide => guide.category)].map(value => <option key={value}>{value}</option>)}</select>
               </div>
-              <p className="lp-result-count" role="status">{visibleGuides.length} of {guides.length} example guides</p>
+              <div className="lp-results"><p className="lp-result-count" role="status">{visibleGuides.length} of {guides.length} example guides</p>{(query || category !== "All categories") && <button type="button" onClick={() => {setQuery(""); setCategory("All categories"); setOpenGuide(null);}}>Clear filters</button>}</div>
               <div className="lp-sample-guides">
                 {visibleGuides.map(guide => <div key={guide.title}>
                   <BookOpen size={21} aria-hidden="true" /><small>{guide.category}</small><strong>{guide.title}</strong><p>{guide.description}</p>
@@ -215,7 +215,7 @@ function IncidentStory() {
   </div>;
 }
 
-export default function Landing({ signedIn }: { signedIn: boolean }) {
+export default function Landing({ signedIn, role }: { signedIn: boolean; role?: User["role"] }) {
   const content = useRef<HTMLElement>(null);
   useScrollReveal(content);
   const progress = useScrollProgress();
@@ -231,6 +231,13 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
   }
   const destination = signedIn ? "/app/dashboard" : "/login";
   const action = signedIn ? "Open workspace" : "Sign in";
+  const workspaceHref = (path: string) => signedIn ? path : "/login";
+  const featureActions = [
+    { label: "Open tickets", href: workspaceHref("/app/tickets") },
+    { label: "View service overview", href: destination },
+    { label: "Browse knowledge", href: workspaceHref("/app/knowledge") },
+    { label: role === "ADMIN" ? "Manage access" : "View your account", href: workspaceHref(role === "ADMIN" ? "/app/admin/users" : "/app/settings") },
+  ];
   return (
     <div className="landing" id="landing-top">
       <LandingParticles mode={particleMotion} />
@@ -251,7 +258,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
               <h1><span>IT support.</span><em>Made simple.</em></h1>
               <p>Submit requests, resolve incidents and find answers — all in one reliable IT service desk.</p>
               <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#product-preview">Explore the product<ArrowDown aria-hidden="true" /></a></div>
-              <nav className="landing-quick-actions" aria-label="Quick workspace actions"><Link to={signedIn ? "/app/tickets" : "/login"}><Ticket aria-hidden="true"/> Track requests <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/knowledge" : "/login"}><BookOpen aria-hidden="true"/> Find answers <ArrowUpRight aria-hidden="true"/></Link></nav>
+              <nav className="landing-quick-actions" aria-label="Quick workspace actions"><Link to={signedIn ? "/app/tickets/new" : "/register"}><Ticket aria-hidden="true"/>{signedIn ? "Submit a request" : "Create account"} <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/tickets" : "/login"}><Ticket aria-hidden="true"/> Track requests <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/knowledge" : "/login"}><BookOpen aria-hidden="true"/> Find answers <ArrowUpRight aria-hidden="true"/></Link></nav>
               <div className="landing-hero-tools">
                 <button className="landing-motion-toggle" type="button" aria-pressed={particleMotion === "on"} onClick={() => changeParticleMotion(particleMotion === "on" ? "system" : "on")}><Sparkles size={15} aria-hidden="true" />{particleMotion === "on" ? "Effects enabled" : "Enable interactive effects"}</button>
               </div>
@@ -262,18 +269,18 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
         </section>
         <section className="landing-wrap landing-section signature-product">
           <div className="signature-section-intro">
-            <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">01 / INSIDE THE WORKSPACE</span><h2>See the whole picture.<br/>Act on what matters.</h2></div>
-            <p>One operational view for requests, people and knowledge. Explore three interactive previews of the product experience.</p>
+            <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">01 / INSIDE THE WORKSPACE</span><h2>Explore the workspace.</h2></div>
+            <p>Try the dashboard, filter sample tickets or read a troubleshooting guide.</p>
           </div>
           <ProductPreview />
         </section>
         <section id="features" className="landing-section landing-wrap">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">02 / THE PLATFORM</span><h2>Everything your service desk needs.<br/>Nothing in its way.</h2><p>Purpose-built tools for the everyday work of IT support.</p></div>
-          <div className="landing-feature-grid">{features.map(({ icon: Icon, title, text }, i) => <article className="landing-feature" data-scroll-reveal="card" key={title}><div className="landing-feature-copy"><div className="signature-feature-index"><span>0{i + 1}</span><div className="landing-icon"><Icon aria-hidden="true" /></div></div><h3>{title}</h3><p>{text}</p></div><div className="signature-feature-stage"><CapabilityVisual index={i}/></div></article>)}</div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">02 / THE PLATFORM</span><h2>Everything your service desk needs.</h2><p>Purpose-built tools for the everyday work of IT support.</p></div>
+          <div className="landing-feature-grid">{features.map(({ icon: Icon, title, text }, i) => <article className="landing-feature" data-scroll-reveal="card" key={title}><div className="landing-feature-copy"><div className="signature-feature-index"><span>0{i + 1}</span><div className="landing-icon"><Icon aria-hidden="true" /></div></div><h3>{title}</h3><p>{text}</p></div><div className="signature-feature-stage"><CapabilityVisual index={i}/></div><Link className="feature-action" to={featureActions[i].href}>{featureActions[i].label}<ArrowRight size={16} aria-hidden="true"/></Link></article>)}</div>
           <p className="site-caption">Illustrative feature previews · Example records</p>
         </section>
         <section id="how-it-works" className="landing-section landing-wrap">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">03 / THE WORKFLOW</span><h2>From first report<br/>to final resolution.</h2><p>Every stage has a clear next step, with the context your support team needs.</p></div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">03 / THE WORKFLOW</span><h2>From report to resolution.</h2><p>Every stage has a clear next step, with the context your support team needs.</p></div>
           <div className="landing-lifecycle">
             {lifecycle.map(({ icon: Icon, number, title, text, detail }) => <article className="landing-lifecycle-step" key={number} data-scroll-reveal="card">
               <div className="lifecycle-step-top"><span>{number}</span><Icon aria-hidden="true" /></div>
@@ -283,7 +290,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
           </div>
         </section>
         <section id="teams" className="landing-section landing-wrap">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">04 / THE PEOPLE</span><h2>One workspace.<br/>Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">04 / THE PEOPLE</span><h2>One workspace. Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
           <div className="landing-role-grid">{roles.map(({ icon: Icon, title, text }, i) => <article className="landing-role" data-scroll-reveal="card" key={title}><span className="landing-role-number">0{i + 1} / ROLE</span><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p><ul className="landing-role-benefits">{[["Submit a support request", "Follow ticket progress", "Confirm resolution"], ["Claim and manage tickets", "Collaborate with internal notes", "Create troubleshooting guides"], ["Manage account access", "Organize ticket categories", "Review recorded audit events"]][i].map(benefit => <li key={benefit}><Check size={15} aria-hidden="true" />{benefit}</li>)}</ul></article>)}</div>
         </section>
         <section className="landing-section landing-wrap landing-confidence">
@@ -300,7 +307,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
             {questions.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown aria-hidden="true" /></summary><p>{answer}</p></details>)}
           </div>
         </section>
-        <section className="landing-wrap landing-bottom" data-scroll-reveal="closing"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Make support<br/>feel effortless.</h2><p>Report. Resolve. Restore. A focused workspace for the people who keep IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
+        <section className="landing-wrap landing-bottom" data-scroll-reveal="closing"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Make support feel effortless.</h2><p>Report. Resolve. Restore. A focused workspace for the people who keep IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
       </main>
       <footer className="landing-footer">
         <div className="landing-wrap footer-inner">

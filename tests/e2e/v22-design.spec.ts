@@ -274,3 +274,21 @@ test("v2.2 sample tour search, filters, guide expansion and quick actions are fu
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+test("compact landing retains functional feature routes and clearable sample filters", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Open tickets", exact: true })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("link", { name: "Create account", exact: true })).toHaveAttribute("href", "/register");
+  const tour = page.getByRole("group", { name: "Product preview view" });
+  await tour.getByRole("button", { name: "Ticket queue" }).click();
+  await page.getByLabel("Search sample tickets").fill("nonexistent");
+  await expect(page.locator(".lp-sample-row")).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear filters", exact: true }).click();
+  await expect(page.locator(".lp-sample-row")).toHaveCount(3);
+  await tour.getByRole("button", { name: "Overview" }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".lp-breakdown")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

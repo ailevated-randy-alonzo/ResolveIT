@@ -574,7 +574,7 @@ function App() {
     return () => window.removeEventListener("expired", off);
   }, []);
 
-  if (loc.pathname === "/") return <Landing signedIn={Boolean(user)} />;
+  if (loc.pathname === "/") return <Landing signedIn={Boolean(user)} role={user?.role} />;
   if (error) return <State error={error} retry={() => void init()} />;
   if (user === undefined) {
     return loc.pathname.startsWith("/app") ? <ShellSkeleton /> : <State />;

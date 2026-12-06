@@ -281,8 +281,6 @@
   .auth-inner > p { margin-bottom: 22px; }
   .auth-inner form { gap: 16px; }
   .auth-inner .switch-auth { padding-top: 18px; margin-top: 20px; }
-  .landing-hero { padding-top: 60px; }
-  .landing-preview { margin-top: 36px; }
 }
 @media (max-width: 767px) {
   .shell .filters .search { flex-basis: 100%; }
@@ -300,5 +298,5 @@
 .shell .tablewrap td { font-weight: 500; }
 .shell .tablewrap th { font-weight: 700; }
 .shell .form-panel label { font-weight: 650; }
-.shell .article-prose { font-weight: 480; }
+.shell .article-prose { font-weight: 500; }
 .shell .article-card h2, .shell .panel-head h2 { font-weight: 720; }
