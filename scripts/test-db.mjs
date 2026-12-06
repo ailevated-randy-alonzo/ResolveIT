@@ -25,5 +25,5 @@ run(["--import", "tsx", "apps/api/prisma/seed.ts"]);
 if (process.argv[2] === "integration")
   run(["node_modules/vitest/vitest.mjs", "run", "tests/integration"]);
 else if (process.argv[2] === "e2e")
-  run(["node_modules/@playwright/test/cli.js", "test"]);
+  run(["node_modules/@playwright/test/cli.js", "test", ...process.argv.slice(3)]);
 else throw Error("Unknown test suite.");
