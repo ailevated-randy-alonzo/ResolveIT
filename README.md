@@ -382,3 +382,28 @@ BS Information Technology · BSIT-3C · Web Development · 2026
 *Report. Resolve. Restore.*
 
 </div>
+
+---
+
+## v2.1 Engineering Release
+
+### Administration and usability
+- Active and inactive account filtering.
+- Active and inactive category filtering.
+- Human-readable audit record identifiers.
+- Audit filtering by record type, action and actor.
+- Improved keyboard focus and responsive controls.
+
+### Engineering validation
+- Unit tests: 16/16 passed.
+- Integration tests: 14/14 passed.
+- End-to-end tests: 13/13 passed.
+- Production dependency audit: 0 known vulnerabilities.
+- Production build: successful.
+
+The academic submission baseline is preserved under
+the `academic-v2.1` Git tag.
+
+These checks provide regression coverage but do not
+constitute a comprehensive penetration test or
+production performance benchmark.
