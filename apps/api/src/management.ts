@@ -29,12 +29,25 @@ const search = textField(0, 150).optional();
 const changed = (data: object) => Object.keys(data).length > 0;
 management.get("/categories", async (req, res) => {
   const q = pageQuery
-    .extend({ inactive: z.enum(["true", "false"]).optional(), q: search })
+    .extend({
+      inactive: z.enum(["true", "false"]).optional(),
+      active: z.enum(["true", "false"]).optional(),
+      q: search,
+    })
     .strict()
     .parse(req.query);
-  if (q.inactive === "true" && res.locals.actor.role !== "ADMIN") denied();
+  if (
+    (q.inactive === "true" || q.active === "false") &&
+    res.locals.actor.role !== "ADMIN"
+  )
+    denied();
   const where = {
-    isActive: q.inactive === "true" ? undefined : true,
+    isActive:
+      q.active !== undefined
+        ? q.active === "true"
+        : q.inactive === "true"
+          ? undefined
+          : true,
     name: { contains: q.q, mode: "insensitive" as const },
   };
   res.json(
@@ -183,28 +196,89 @@ management.patch("/users/:id", allowed("ADMIN"), async (req, res) => {
   res.json({ data: result });
 });
 management.get("/audit-logs", allowed("ADMIN"), async (req, res) => {
-  const q = pageQuery.extend({ q: search }).strict().parse(req.query),
-    where = { action: { contains: q.q, mode: "insensitive" as const } };
-  res.json(
-    page(
-      await db.auditLog.findMany({
-        where,
-        ...slice(q),
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: {
-          id: true,
-          actor: { select: person },
-          action: true,
-          targetType: true,
-          targetId: true,
-          metadata: true,
-          createdAt: true,
-        },
-      }),
-      await db.auditLog.count({ where }),
-      q,
-    ),
-  );
+  const q = pageQuery
+    .extend({
+      q: search,
+      targetType: z.enum(["Ticket", "User", "Category", "Article"]).optional(),
+    })
+    .strict()
+    .parse(req.query);
+
+  const where = {
+    targetType: q.targetType,
+    OR: q.q
+      ? [
+          { action: { contains: q.q, mode: "insensitive" as const } },
+          { actor: { name: { contains: q.q, mode: "insensitive" as const } } },
+        ]
+      : undefined,
+  };
+
+  const [rows, total] = await Promise.all([
+    db.auditLog.findMany({
+      where,
+      ...slice(q),
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: {
+        id: true,
+        actor: { select: person },
+        action: true,
+        targetType: true,
+        targetId: true,
+        metadata: true,
+        createdAt: true,
+      },
+    }),
+    db.auditLog.count({ where }),
+  ]);
+
+  const ids = (type: string) =>
+    [...new Set(rows.filter((row) => row.targetType === type)
+      .map((row) => row.targetId))];
+
+  const [tickets, users, categories, articles] = await Promise.all([
+    db.ticket.findMany({
+      where: { id: { in: ids("Ticket") } },
+      select: { id: true, ticketNumber: true },
+    }),
+    db.user.findMany({
+      where: { id: { in: ids("User") } },
+      select: { id: true, name: true },
+    }),
+    db.category.findMany({
+      where: { id: { in: ids("Category") } },
+      select: { id: true, name: true },
+    }),
+    db.knowledgeArticle.findMany({
+      where: { id: { in: ids("Article") } },
+      select: { id: true, title: true },
+    }),
+  ]);
+
+  const labels = new Map<string, string>();
+
+  for (const row of tickets)
+    labels.set("Ticket:" + row.id,
+      "RIT-" + String(row.ticketNumber).padStart(6, "0"));
+
+  for (const row of users)
+    labels.set("User:" + row.id, row.name);
+
+  for (const row of categories)
+    labels.set("Category:" + row.id, row.name);
+
+  for (const row of articles)
+    labels.set("Article:" + row.id, row.title);
+
+  res.json(page(
+    rows.map((row) => ({
+      ...row,
+      targetLabel:
+        labels.get(row.targetType + ":" + row.targetId) ?? null,
+    })),
+    total,
+    q,
+  ));
 });
 
 function articleExcerpt(body: string, maxLength = 180): string {

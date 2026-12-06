@@ -35,6 +35,7 @@ type Log = {
   action: string;
   targetType: string;
   targetId: string;
+  targetLabel: string | null;
   createdAt: string;
   metadata: Record<string, unknown> | null;
 };
@@ -48,7 +49,9 @@ export function Admin({
     [q, setQ] = useState(""),
     [target, setTarget] = useState<User | Category | "new" | null>(null),
     [dirty, setDirty] = useState(false),
-    [role, setRole] = useState("");
+    [role, setRole] = useState(""),
+    [active, setActive] = useState(""),
+    [targetType, setTargetType] = useState("");
   const debouncedQ = useDebouncedValue(q, 200);
   const { user } = useAccount(),
     act = useAction();
@@ -68,7 +71,12 @@ export function Admin({
             q: debouncedQ,
             page: pg,
             role: section === "users" ? role : undefined,
+            active:
+              section === "users" || section === "categories"
+                ? active || undefined
+                : undefined,
             inactive: section === "categories" ? "true" : undefined,
+            targetType: section === "audit" ? targetType || undefined : undefined,
           })
       : null,
   );
@@ -125,7 +133,7 @@ export function Admin({
             <input
               aria-label={"Search " + section}
               placeholder={
-                "Search " + (section === "audit" ? "actions" : section)
+                section === "audit" ? "Search actions or actors" : "Search " + section
               }
               value={q}
               onChange={(e) => {
@@ -164,13 +172,56 @@ export function Admin({
               ))}
             </select>
           )}
-          {(q || role) && (
+          {(section === "users" || section === "categories") && (
+            <select
+              aria-label={
+                section === "users"
+                  ? "Filter account status"
+                  : "Filter category status"
+              }
+              value={active}
+              onChange={(e) => {
+                setActive(e.target.value);
+                setPg(1);
+              }}
+            >
+              <option value="">
+                {section === "users"
+                  ? "All account statuses"
+                  : "All category statuses"}
+              </option>
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          )}
+          {section === "audit" && (
+            <select
+              aria-label="Filter record type"
+              value={targetType}
+              onChange={(e) => {
+                setTargetType(e.target.value);
+                setPg(1);
+              }}
+            >
+              <option value="">All record types</option>
+              <option value="Ticket">Tickets</option>
+              <option value="User">Users</option>
+              <option value="Category">Categories</option>
+              <option value="Article">Knowledge articles</option>
+            </select>
+          )}
+          {(q ||
+            (section === "users" && role) ||
+            (section !== "audit" && active) ||
+            (section === "audit" && targetType)) && (
             <button
               type="button"
               className="btn-sm"
               onClick={() => {
                 setQ("");
                 setRole("");
+                setActive("");
+                setTargetType("");
                 setPg(1);
               }}
             >
@@ -193,12 +244,16 @@ export function Admin({
           <Empty
             title={
               section === "audit"
-                ? "No audit events recorded yet"
+                ? q || targetType
+                  ? "No matching audit events"
+                  : "No audit events recorded yet"
                 : "No records found"
             }
           >
             {section === "audit"
-              ? "Administrative actions such as category updates and user access changes appear here automatically."
+              ? q || targetType
+                ? "Try another search or clear your filters."
+                : "Administrative actions such as category updates and user access changes appear here automatically."
               : "Try adjusting your search or filter criteria."}
           </Empty>
         ) : (
@@ -207,7 +262,7 @@ export function Admin({
               <thead>
                 <tr>
                   {(section === "audit"
-                    ? ["Action", "Actor", "Record", "Date"]
+                    ? ["Event", "Actor", "Record", "Date and time"]
                     : section === "users"
                       ? ["Name", "Role", "Account", "Action"]
                       : ["Category", "Description", "Availability", "Action"]
@@ -220,12 +275,28 @@ export function Admin({
                 {r.data.map((row) =>
                   "actor" in row ? (
                     <tr key={row.id}>
-                      <td>{row.action}</td>
+                      <td>
+                        <strong>
+                          {row.targetType === "Ticket" && row.action === "archive"
+                            ? "Ticket archived"
+                            : row.targetType === "Ticket" && row.action === "restore"
+                              ? "Ticket restored"
+                              : row.action}
+                        </strong>
+                      </td>
                       <td>{row.actor.name}</td>
                       <td>
                         <div>
-                          <strong>{row.targetType}</strong>
-                          <small>{row.targetId}</small>
+                          <strong>
+                            {row.targetLabel ?? "Record unavailable"}
+                          </strong>
+                          <small>{row.targetType}</small>
+                          <details>
+                            <summary>Record ID</summary>
+                            <small style={{ overflowWrap: "anywhere" }}>
+                              {row.targetId}
+                            </small>
+                          </details>
                         </div>
                         {row.metadata && (
                           <details style={{ marginTop: 6 }}>
