@@ -5,7 +5,7 @@ import { useScrollProgress } from "./useScrollProgress";
 import LandingParticles, { type ParticleMotion } from "./LandingParticles";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CheckCheck, ClipboardList,
-  Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity, ArrowDown, ArrowUp, Check, ChevronDown, Clock3, LockKeyhole, Sparkles, Search,
+  Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity, ArrowDown, ArrowUp, Check, ChevronDown, Clock3, LockKeyhole, Sparkles, Search, CircleCheck, MessageSquare,
 } from "lucide-react";
 import { Brand } from "./lib";
 import { ThemeToggle } from "./theme";
@@ -157,6 +157,41 @@ function CapabilityVisual({ index }: { index: number }) {
   return <div className="site-demo site-access" aria-hidden="true">{[["AV","Administrator"],["RF","Technician"],["ML","Requester"]].map(([initials, role]) => <div key={role}><b>{initials}</b><span>{role}</span><ShieldCheck/></div>)}</div>;
 }
 
+const incidentScenes = [
+  { title: "Request received", status: "Open", person: "Morgan Lane", initials: "ML", label: "Requester", message: "I can connect to Wi-Fi, but the VPN keeps disconnecting.", detail: "Impact: High · Urgency: Medium", icon: Ticket },
+  { title: "Technician investigating", status: "In progress", person: "Rowan Finch", initials: "RF", label: "Technician", message: "I’m checking the VPN configuration and connection logs.", detail: "Assigned to Rowan Finch", icon: Headphones },
+  { title: "Resolution confirmed", status: "Closed", person: "Morgan Lane", initials: "ML", label: "Requester", message: "The connection is stable now. Everything is working again.", detail: "Requester confirmed the fix", icon: CircleCheck },
+] as const;
+
+function IncidentStory() {
+  const [step, setStep] = useState(0);
+  const scene = incidentScenes[step];
+  const SceneIcon = scene.icon;
+  return <div className="signature-scene" data-scroll-reveal="preview">
+    <div className="signature-scene-frame">
+      <div className="signature-scene-grid" aria-hidden="true" />
+      <div className="signature-scene-top"><span><Activity size={16} aria-hidden="true" /> RESOLUTION WORKFLOW</span><span className="signature-example">ILLUSTRATIVE</span></div>
+      <div className="signature-orbit" aria-hidden="true"><i/><i/><i/></div>
+      <div className="signature-ticket">
+        <div className="signature-ticket-head"><span>RIT-000128</span><span className="signature-ticket-priority">P2 High</span></div>
+        <h2>VPN connection issue</h2>
+        <p>Network &amp; VPN</p>
+        <div className="signature-status" data-status={scene.status}><SceneIcon size={15} aria-hidden="true" />{scene.status}</div>
+        <div className="signature-message" key={step}>
+          <div className="signature-person"><span>{scene.initials}</span><div><strong>{scene.person}</strong><small>{scene.label}</small></div><MessageSquare size={16} aria-hidden="true" /></div>
+          <p>{scene.message}</p>
+        </div>
+        <div className="signature-ticket-meta"><Check size={14} aria-hidden="true"/>{scene.detail}</div>
+      </div>
+      <div className="signature-stage-caption" aria-live="polite"><span>0{step + 1} / 03</span><strong>{scene.title}</strong></div>
+      <div className="signature-stage-control" role="group" aria-label="Illustrative incident stages">
+        {lifecycle.map(({ title, icon: Icon }, index) => <button type="button" key={title} aria-pressed={step === index} onClick={() => setStep(index)}><Icon size={16} aria-hidden="true"/><span>{title}</span></button>)}
+      </div>
+    </div>
+    <p className="signature-scene-caption">Explore a sample incident from report to closure.</p>
+  </div>;
+}
+
 export default function Landing({ signedIn }: { signedIn: boolean }) {
   const content = useRef<HTMLElement>(null);
   useScrollReveal(content);
@@ -186,27 +221,35 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
         </div>
       </header>
       <main ref={content} id="landing-main" tabIndex={-1}>
-        <section className="landing-hero landing-wrap" id="product">
-          <div className="landing-hero-copy" data-scroll-reveal="hero">
-            <span className="landing-hero-badge"><span className="lp-live-dot" /> THE IT SERVICE OPERATIONS WORKSPACE <ArrowUpRight size={13} aria-hidden="true" /></span>
-            <h1>Resolve issues.<br/><em>Move work forward.</em></h1>
-            <p>Bring tickets, people and knowledge into one focused workspace. From the first request to the final resolution, give IT support a clearer way to work.</p>
-            <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#features">Explore the platform<ArrowUpRight aria-hidden="true" /></a></div>
+        <section className="landing-hero landing-wrap signature-hero" id="product">
+          <div className="signature-hero-layout">
+            <div className="landing-hero-copy" data-scroll-reveal="hero">
+              <span className="landing-hero-badge"><span className="lp-live-dot" /> IT SERVICE OPERATIONS</span>
+              <h1>Less friction.<br/><em>Better support.</em></h1>
+              <p>From the first report to the final resolution. Bring every request, conversation and piece of knowledge into one clear workspace.</p>
+              <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#product-preview">Explore the product<ArrowDown aria-hidden="true" /></a></div>
+              <div className="landing-hero-tools">
+                <button className="landing-motion-toggle" type="button" aria-pressed={particleMotion === "on"} onClick={() => changeParticleMotion(particleMotion === "on" ? "system" : "on")}><Sparkles size={15} aria-hidden="true" />{particleMotion === "on" ? "Effects enabled" : "Enable interactive effects"}</button>
+              </div>
+            </div>
+            <IncidentStory />
           </div>
-          <div className="landing-hero-tools">
-            <a className="landing-scroll-cue" href="#product-preview"><ArrowDown size={15} aria-hidden="true" /> Explore the workspace</a>
-            <button className="landing-motion-toggle" type="button" aria-pressed={particleMotion === "on"} onClick={() => changeParticleMotion(particleMotion === "on" ? "system" : "on")}><Sparkles size={15} aria-hidden="true" />{particleMotion === "on" ? "Effects enabled" : "Enable interactive effects"}</button>
-          </div>
-          <ProductPreview />
           <div className="landing-trust" data-scroll-reveal="" role="group" aria-label="Platform capabilities"><span><Ticket aria-hidden="true" /> End-to-end ticket management</span><span><LayoutDashboard aria-hidden="true" /> Operational visibility</span><span><ShieldCheck aria-hidden="true" /> Role-based access</span></div>
         </section>
+        <section className="landing-wrap landing-section signature-product">
+          <div className="signature-section-intro">
+            <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">01 / INSIDE THE WORKSPACE</span><h2>See the whole picture.<br/>Act on what matters.</h2></div>
+            <p>One operational view for requests, people and knowledge. Explore three interactive previews of the product experience.</p>
+          </div>
+          <ProductPreview />
+        </section>
         <section id="features" className="landing-section landing-wrap">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">01 / THE PLATFORM</span><h2>Everything your service desk needs.<br/>Nothing in its way.</h2><p>Purpose-built tools for the everyday work of IT support.</p></div>
-          <div className="landing-feature-grid">{features.map(({ icon: Icon, title, text }, i) => <article className="landing-feature" data-scroll-reveal="card" key={title}><div className="landing-feature-copy"><div className="landing-icon"><Icon aria-hidden="true" /></div><h3>{title}</h3><p>{text}</p></div><CapabilityVisual index={i}/></article>)}</div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">02 / THE PLATFORM</span><h2>Everything your service desk needs.<br/>Nothing in its way.</h2><p>Purpose-built tools for the everyday work of IT support.</p></div>
+          <div className="landing-feature-grid">{features.map(({ icon: Icon, title, text }, i) => <article className="landing-feature" data-scroll-reveal="card" key={title}><div className="landing-feature-copy"><div className="signature-feature-index"><span>0{i + 1}</span><div className="landing-icon"><Icon aria-hidden="true" /></div></div><h3>{title}</h3><p>{text}</p></div><div className="signature-feature-stage"><CapabilityVisual index={i}/></div></article>)}</div>
           <p className="site-caption">Illustrative feature previews · Example records</p>
         </section>
         <section id="how-it-works" className="landing-section landing-wrap">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">02 / THE WORKFLOW</span><h2>From first report<br/>to final resolution.</h2><p>Every stage has a clear next step, with the context your support team needs.</p></div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">03 / THE WORKFLOW</span><h2>From first report<br/>to final resolution.</h2><p>Every stage has a clear next step, with the context your support team needs.</p></div>
           <div className="landing-lifecycle">
             {lifecycle.map(({ icon: Icon, number, title, text, detail }) => <article className="landing-lifecycle-step" key={number} data-scroll-reveal="card">
               <div className="lifecycle-step-top"><span>{number}</span><Icon aria-hidden="true" /></div>
@@ -216,11 +259,11 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
           </div>
         </section>
         <section id="teams" className="landing-section landing-wrap">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">03 / THE PEOPLE</span><h2>One workspace.<br/>Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">04 / THE PEOPLE</span><h2>One workspace.<br/>Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
           <div className="landing-role-grid">{roles.map(({ icon: Icon, title, text }, i) => <article className="landing-role" data-scroll-reveal="card" key={title}><span className="landing-role-number">0{i + 1} / ROLE</span><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p><ul className="landing-role-benefits">{[["Submit a support request", "Follow ticket progress", "Confirm resolution"], ["Claim and manage tickets", "Collaborate with internal notes", "Create troubleshooting guides"], ["Manage account access", "Organize ticket categories", "Review recorded audit events"]][i].map(benefit => <li key={benefit}><Check size={15} aria-hidden="true" />{benefit}</li>)}</ul></article>)}</div>
         </section>
         <section className="landing-section landing-wrap landing-confidence">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">04 / BUILT WITH INTENT</span><h2>Clarity at every level.</h2><p>Designed for accountable support, without losing sight of the people behind each request.</p></div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">05 / BUILT WITH INTENT</span><h2>Clarity at every level.</h2><p>Designed for accountable support, without losing sight of the people behind each request.</p></div>
           <div className="confidence-grid" data-scroll-reveal="">
             <div><LockKeyhole aria-hidden="true" /><strong>Role-based access</strong><span>Workspace actions follow your assigned role.</span></div>
             <div><Clock3 aria-hidden="true" /><strong>Traceable history</strong><span>Ticket events and administrative changes are recorded.</span></div>
@@ -228,12 +271,12 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
           </div>
         </section>
         <section id="faq" className="landing-section landing-wrap landing-faq">
-          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">05 / QUESTIONS</span><h2>Good to know.</h2><p>A closer look at how ResolveIT works.</p></div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">06 / QUESTIONS</span><h2>Good to know.</h2><p>A closer look at how ResolveIT works.</p></div>
           <div className="landing-faq-list" data-scroll-reveal="">
             {questions.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown aria-hidden="true" /></summary><p>{answer}</p></details>)}
           </div>
         </section>
-        <section className="landing-wrap landing-bottom" data-scroll-reveal="closing"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Report. Resolve. Restore.</h2><p>A more focused way to manage the work that keeps IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
+        <section className="landing-wrap landing-bottom" data-scroll-reveal="closing"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Make support<br/>feel effortless.</h2><p>Report. Resolve. Restore. A focused workspace for the people who keep IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
       </main>
       <footer className="landing-footer">
         <div className="landing-wrap footer-inner">

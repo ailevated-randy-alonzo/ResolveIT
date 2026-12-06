@@ -622,10 +622,9 @@ main#content h2 { font-weight: 640; }
 .landing .landing-section { padding-block: clamp(62px, 8vw, 112px); }
 .landing .landing-section-head { margin-bottom: 42px; }
 .landing .landing-section-head h2 { font-size: clamp(35px, 4.6vw, 62px); letter-spacing: -.058em; }
-.landing-feature-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+.landing-feature-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .landing-feature { grid-column: span 3; border-radius: 17px; padding: clamp(22px, 3vw, 36px); background: var(--site-glass); min-height: 300px; }
-.landing-feature:nth-child(1), .landing-feature:nth-child(4) { grid-column: span 4; }
-.landing-feature:nth-child(2), .landing-feature:nth-child(3) { grid-column: span 2; }
+.landing-feature:nth-child(n) { grid-column: auto; }
 .landing-feature h3 { font-size: clamp(20px, 2vw, 26px); }
 .landing-feature .site-demo { border-radius: 11px; padding: 20px; }
 .landing-lifecycle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -661,7 +660,7 @@ main#content h2 { font-weight: 640; }
 @media (max-width: 1000px) {
   .landing-wrap { width: calc(100% - 48px); }
   .landing-nav-extra { display: none; }
-  .landing-feature:nth-child(n) { grid-column: span 3; }
+  .landing-feature:nth-child(n) { grid-column: auto; }
   .lp-tour-detail { min-height: 300px; }
 }
 @media (max-width: 760px) {
@@ -691,4 +690,122 @@ main#content h2 { font-weight: 640; }
   .landing-faq { gap: 0; }
   .landing #how-it-works, .landing #faq, .landing #teams { scroll-margin-top: 140px; }
   .landing .landing-bottom { margin-bottom: 44px; padding: 30px 24px; }
+}
+
+/* Signature composition: split opening and a concrete, interactive support story. */
+.landing { --signature-ink: #dce8f9; }
+.landing .signature-hero {
+  padding-block: clamp(56px, 7.5vw, 104px) 48px;
+  overflow: visible;
+}
+.signature-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+}
+.signature-hero .landing-hero-copy { text-align: left; max-width: none; align-self: center; min-width: 0; }
+.signature-hero h1 { font-size: clamp(44px, 5.55vw, 83px); line-height: 1.025; letter-spacing: -.064em; }
+.signature-hero .landing-hero-copy > p { margin: 0; max-width: 46ch; font-size: clamp(15px, 1.35vw, 18px); }
+.signature-hero .landing-cta, .signature-hero .landing-hero-tools { justify-content: flex-start; }
+.signature-hero .landing-hero-tools { margin: 20px 0 0; }
+.landing .signature-hero::before { inset: 0 0 5%; opacity: .55; background: radial-gradient(ellipse at 78% 37%, var(--lp-glow), transparent 64%); }
+.signature-hero .landing-trust { margin-top: 56px; padding: 23px 18px; justify-content: space-between; border-radius: 0; border-inline: 0; background: transparent; }
+.signature-hero .landing-trust span { gap: 9px; font-size: 13px; }
+.signature-scene { min-width: 0; }
+.signature-scene-frame {
+  position: relative; isolation: isolate; overflow: hidden;
+  border: 1px solid #344e73; border-radius: 22px;
+  background: radial-gradient(ellipse at 55% 40%, #1d3962, #101c2e 57%, #0b1422);
+  color: #e8f0fc;
+  padding: clamp(18px, 2.5vw, 30px);
+  box-shadow: 0 26px 65px #07101c38, 0 0 0 5px color-mix(in srgb, var(--lp-accent) 8%, transparent);
+}
+.signature-scene-grid { position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(#9ac3ff12 1px, transparent 1px), linear-gradient(90deg, #9ac3ff12 1px, transparent 1px); background-size: 36px 36px; mask-image: radial-gradient(ellipse at center, black 18%, transparent 80%); pointer-events: none; }
+.signature-scene-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 10px; font-weight: 650; letter-spacing: .075em; color: #a8c9f5; }
+.signature-scene-top > span:first-child { display: flex; align-items: center; gap: 7px; }
+.signature-example { padding: 5px 7px; border: 1px solid #405675; border-radius: 5px; font-size: 9px; letter-spacing: .045em; color: #c5d7ec; }
+.signature-orbit { position: absolute; z-index: -1; inset: 7% 0; pointer-events: none; display: grid; place-items: center; overflow: hidden; }
+.signature-orbit i { position: absolute; width: 78%; aspect-ratio: 1; border: 1px solid #7bb2ff26; border-radius: 50%; }
+.signature-orbit i:nth-child(2) { width: 96%; }
+.signature-orbit i:nth-child(3) { width: 116%; }
+.signature-ticket {
+  position: relative; width: min(100%, 365px); margin: 38px auto 26px; padding: 20px;
+  background: #132033; border: 1px solid #425b7c; border-radius: 13px;
+  box-shadow: 0 20px 45px #050b1666;
+}
+.signature-ticket-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #9fc8ff; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 650; }
+.signature-ticket-priority { color: #f6cd90; background: #3c3021; border: 1px solid #594627; border-radius: 5px; padding: 4px 7px; font-family: inherit; }
+.landing .signature-ticket h2 { font-size: clamp(20px, 2vw, 27px); color: #f4f7fd; letter-spacing: -.035em; margin: 16px 0 5px; }
+.signature-ticket > p { font-size: 12px; color: #b5c6dc; }
+.signature-status { display: inline-flex; gap: 6px; align-items: center; padding: 5px 9px; margin-block: 13px; border-radius: 6px; color: #a9d1ff; background: #243e60; font-size: 11px; font-weight: 650; }
+.signature-status[data-status="In progress"] { color: #d9c8ff; background: #3d3057; }
+.signature-status[data-status="Closed"] { color: #a3e2b4; background: #213e32; }
+.signature-message { padding: 12px; background: #1b2a3e; border: 1px solid #334c6b; border-radius: 8px; min-height: 112px; }
+.signature-person { display: flex; align-items: center; gap: 8px; }
+.signature-person > span { display: grid; place-items: center; width: 32px; height: 32px; flex: none; background: #2d4a70; color: #c1dcff; border-radius: 50%; font-size: 11px; font-weight: 650; }
+.signature-person > div { flex: 1; min-width: 0; }
+.signature-person strong { display: block; font-size: 12px; color: #eff5ff; }
+.signature-person small { display: block; color: #a6bad3; font-size: 10px; }
+.signature-person > svg { color: #8fb6ed; }
+.signature-message p { margin-top: 10px; font-size: 12px; color: #cfddf0; line-height: 1.55; }
+.signature-ticket-meta { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #a8c7ef; margin-top: 14px; }
+.signature-stage-caption { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 12px; color: #e0ebfa; }
+.signature-stage-caption > span { font-family: ui-monospace, monospace; color: #a9c8ef; font-size: 10px; }
+.signature-stage-control { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.signature-stage-control button { min-width: 0; padding: 9px 5px; min-height: 43px; font-size: 12px; border: 1px solid #3a506e; background: #152337; color: #b9cce6; border-radius: 7px; }
+.signature-stage-control button:hover:not(:disabled) { background: #263c57; color: #e5f0ff; border-color: #719bd2; }
+.signature-stage-control button[aria-pressed="true"] { background: #254d85; border-color: #76affc; color: #f1f6ff; }
+.signature-scene-caption { text-align: center; color: var(--site-muted); font-size: 11px; margin-top: 16px; }
+.signature-section-intro { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: end; margin-bottom: 34px; }
+.signature-section-intro .landing-section-head { margin: 0; }
+.signature-section-intro > p { color: var(--site-muted); font-size: 15px; line-height: 1.75; max-width: 38ch; padding-bottom: 10px; }
+.signature-product .landing-preview { margin-inline: auto; }
+.landing .landing-feature-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.landing .landing-feature:nth-child(n) { grid-column: auto; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(24px, 6vw, 76px); min-height: 0; padding: clamp(24px, 4vw, 46px); }
+.landing-feature:nth-child(even) .landing-feature-copy { order: 2; }
+.signature-feature-index { display: flex; align-items: center; gap: 12px; color: var(--site-muted); font-family: ui-monospace, monospace; font-size: 11px; }
+.landing .landing-feature h3 { font-size: clamp(22px, 2.6vw, 33px); line-height: 1.2; letter-spacing: -.035em; margin-block: 17px 12px; }
+.landing .landing-feature p { font-size: 15px; max-width: 42ch; }
+.signature-feature-stage { min-width: 0; background: radial-gradient(ellipse at center, var(--lp-glow), var(--site-inset)); border: 1px solid var(--site-line); border-radius: 12px; padding: clamp(15px, 3vw, 32px); }
+.signature-feature-stage .site-demo { margin: 0; background: var(--site-panel); box-shadow: 0 10px 26px rgb(15 23 42 / .07); }
+.landing .landing-lifecycle { gap: 0; border: 1px solid var(--site-line); border-radius: 18px; overflow: hidden; background: var(--site-glass); }
+.landing .landing-lifecycle-step { border: 0; border-radius: 0; background: transparent; padding: clamp(22px, 3vw, 34px); }
+.landing-lifecycle-step + .landing-lifecycle-step { border-inline-start: 1px solid var(--site-line); }
+.landing .landing-bottom { position: relative; overflow: hidden; background: radial-gradient(ellipse at 92% 8%, #214c81, #101e36 56%, #0c182b); color: #e8f1fc; border-color: #42618a; }
+.landing .landing-bottom h2 { color: #f3f7ff; }
+.landing .landing-bottom p { color: #bfd1e8; }
+.landing .landing-bottom .landing-kicker { color: #a6ccff; }
+.landing .landing-bottom .primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+.landing .landing-bottom .primary:hover { background: #1d4ed8; }
+@media (prefers-reduced-motion: no-preference) {
+  .signature-message { animation: signature-message-enter 300ms ease-out both; }
+  @keyframes signature-message-enter { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+}
+@media (max-width: 980px) {
+  .signature-hero-layout { gap: 25px; }
+  .signature-hero h1 { font-size: clamp(38px, 5.6vw, 62px); }
+  .signature-scene-frame { padding: 17px; }
+  .signature-ticket { margin-block: 24px 20px; padding: 15px; }
+  .signature-hero .landing-cta .button { padding-inline: 13px; }
+}
+@media (max-width: 760px) {
+  .landing .signature-hero { padding-block: 46px 35px; }
+  .signature-hero-layout, .signature-section-intro, .landing .landing-feature:nth-child(n) { grid-template-columns: minmax(0, 1fr); }
+  .signature-hero .landing-hero-copy { text-align: center; }
+  .signature-hero .landing-hero-copy > p { margin-inline: auto; }
+  .signature-hero h1 { font-size: clamp(38px, 10vw, 64px); }
+  .signature-hero .landing-cta, .signature-hero .landing-hero-tools { justify-content: center; }
+  .signature-hero .landing-trust { justify-content: center; margin-top: 28px; }
+  .signature-scene-frame { border-radius: 15px; }
+  .signature-section-intro { gap: 8px; margin-bottom: 24px; }
+  .signature-feature-stage { padding: 12px; }
+  .landing .landing-feature:nth-child(n) .landing-feature-copy { order: 0; }
+  .landing .landing-feature:nth-child(n) { padding: 22px; gap: 20px; }
+  .landing-lifecycle-step + .landing-lifecycle-step { border-inline-start: 0; border-top: 1px solid var(--site-line); }
+  .signature-scene-top { font-size: 9px; letter-spacing: .025em; }
+}
+@media (max-width: 360px) {
+  .signature-stage-control button { flex-direction: column; font-size: 11px; }
+  .signature-ticket { padding: 12px; }
 }

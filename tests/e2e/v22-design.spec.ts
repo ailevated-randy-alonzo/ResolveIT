@@ -230,3 +230,22 @@ test("v2.2 editorial product tour switches real illustrative views and FAQ is ke
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
+
+test("v2.2 signature incident story demonstrates report, resolve and restore", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const story = page.getByRole("group", { name: "Illustrative incident stages" });
+  await expect(story.getByRole("button", { name: "Report" })).toHaveAttribute("aria-pressed", "true");
+  await story.getByRole("button", { name: "Resolve" }).click();
+  await expect(page.locator(".signature-status")).toHaveText("In progress");
+  await story.getByRole("button", { name: "Restore" }).click();
+  await expect(page.locator(".signature-status")).toHaveText("Closed");
+  await expect(page.locator(".signature-stage-caption")).toContainText("Resolution confirmed");
+  await story.getByRole("button", { name: "Report" }).click();
+  await expect(page.locator(".signature-status")).toHaveText("Open");
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
