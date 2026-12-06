@@ -9,12 +9,22 @@ import {
 } from "../../../packages/shared/src/domain.js";
 dotenv.config({ path: process.env.RESOLVEIT_ENV_FILE || ".env" });
 const url = new URL(process.env.DATABASE_URL ?? "");
-if (
-  process.env.NODE_ENV === "production" ||
-  !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
-  !["/resolveit", "/resolveit_test"].includes(url.pathname)
-)
-  throw Error("Seed requires a local ResolveIT development or test database.");
+const isLocal =
+  process.env.NODE_ENV !== "production" &&
+  ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+  ["/resolveit", "/resolveit_test"].includes(url.pathname);
+
+const isCloudDemo =
+  process.env.NODE_ENV === "production" &&
+  process.env.ALLOW_CLOUD_DEMO_SEED === "true" &&
+  url.hostname.endsWith(".neon.tech") &&
+  url.hostname === process.env.DEMO_DB_HOST &&
+  url.pathname === process.env.DEMO_DB_PATH &&
+  url.searchParams.get("sslmode") === "require";
+
+if (!isLocal && !isCloudDemo)
+  throw Error("Seed requires a local database or an explicitly authorized Neon demo database.");
+
 const hash = await bcrypt.hash(password.parse(process.env.DEMO_PASSWORD), 12);
 const db = connectDatabase(url.href);
 const uid = (group: number, n: number) =>
@@ -375,7 +385,7 @@ try {
     },
     { timeout: 60000 },
   );
-  console.log("Local synthetic fixtures ready.");
+  console.log("ResolveIT synthetic fixtures ready.");
 } finally {
   await db.$disconnect();
 }
