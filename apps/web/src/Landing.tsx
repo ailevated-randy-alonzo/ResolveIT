@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Brand, type User } from "./lib";
 import { ThemeToggle } from "./theme";
-import { PriorityLab, LandingFAQ, DeveloperProfiles } from "./LandingLab";
+import { PriorityLab, LandingFAQ, DeveloperProfiles, ClientInquiry } from "./LandingLab";
 
 const features = [
   { icon: Ticket, title: "Every ticket, accounted for", text: "Track requests from submission to closure. Prioritize incidents, assign technicians and keep conversations in context." },
@@ -243,7 +243,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
         <div className="landing-wrap landing-nav">
           <Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link>
           <nav aria-label="Product navigation" className="landing-links">{[
-            ["product-preview", "Product"], ["features", "Capabilities"], ["how-it-works", "How it works"], ["simulation", "Try demo"], ["teams", "For your team"], ["faq", "FAQ"],
+            ["product-preview", "Product"], ["features", "Capabilities"], ["how-it-works", "How it works"], ["simulation", "Try demo"], ["teams", "For your team"], ["faq", "FAQ"], ["contact", "Contact"],
           ].map(([id,label]) => <a key={id} href={"#" + id} aria-current={activeSection === id ? "location" : undefined}>{label}</a>)}</nav>
           <div className="landing-actions"><ThemeToggle /><Link className="landing-signin" to={destination}>{action}<ArrowUpRight aria-hidden="true" /></Link>{!signedIn && <Link className="button primary landing-start" to="/register">Get started<ArrowRight aria-hidden="true" /></Link>}</div>
         </div>
@@ -254,10 +254,11 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
             <div className="landing-hero-copy" data-scroll-reveal="hero">
               <span className="landing-hero-badge"><span className="lp-live-dot" /> IT SERVICE DESK</span>
               <h1><span>IT support.</span><em>Made simple.</em></h1>
-              <p>Submit requests, resolve incidents and find answers — all in one reliable IT service desk.</p>
+              <p>Submit requests, resolve incidents and find answers in one focused IT service desk.</p>
               <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#simulation">Try the demo<ArrowDown aria-hidden="true" /></a></div>
               <nav className="landing-quick-actions" aria-label="Quick workspace actions"><Link to={signedIn ? "/app/tickets/new" : "/register"}><Ticket aria-hidden="true"/>{signedIn ? "Submit a request" : "Create account"} <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/tickets" : "/login"}><Ticket aria-hidden="true"/> Track requests <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/knowledge" : "/login"}><BookOpen aria-hidden="true"/> Find answers <ArrowUpRight aria-hidden="true"/></Link></nav>
               <div className="landing-hero-tools">
+                <a className="landing-project-link" href="#contact">Interested in this project? <ArrowUpRight size={14} aria-hidden="true" /></a>
                 <button className="landing-motion-toggle" type="button" aria-pressed={particleMotion === "on"} onClick={() => changeParticleMotion(particleMotion === "on" ? "system" : "on")}><Sparkles size={15} aria-hidden="true" />{particleMotion === "on" ? "Effects enabled" : "Enable interactive effects"}</button>
               </div>
             </div>
@@ -301,6 +302,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
           </div>
         </section>
         <LandingFAQ />
+        <ClientInquiry />
         <section className="landing-wrap landing-bottom" data-scroll-reveal="closing"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Make support feel effortless.</h2><p>Report. Resolve. Restore. A focused workspace for the people who keep IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
       </main>
       <footer className="landing-footer">
@@ -320,6 +322,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
               <a href="#how-it-works">How it works</a>
               <a href="#simulation">Interactive simulation</a>
               <a href="#faq">Frequently asked questions</a>
+              <a href="#contact">Project inquiries</a>
             </nav>
             <nav className="footer-links" aria-label="Footer workspace">
               <h3>Workspace</h3>

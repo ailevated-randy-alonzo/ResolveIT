@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 export type ParticleMotion = "system" | "on" | "off";
 type Particle = {
   x: number; y: number; radius: number; phase: number; speed: number;
+  vx: number; vy: number;
   offsetX: number; offsetY: number; alpha: number;
 };
 
@@ -43,7 +44,9 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
         particles.push({
           x: Math.random() * width, y: Math.random() * height,
           radius: 0.8 + Math.random() * 1.45, phase: Math.random() * Math.PI * 2,
-          speed: 0.3 + Math.random() * 0.4,
+          speed: 0.7 + Math.random() * 0.65,
+          vx: (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 17),
+          vy: (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 13),
           offsetX: 0, offsetY: 0, alpha: 0.30 + Math.random() * 0.48,
         });
       }
@@ -66,7 +69,7 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
       clock += moving ? dt : 0;
       pointer.influence = moving ? pointer.influence +
         ((pointer.active ? 1 : 0) - pointer.influence) * (1 - Math.exp(-dt * 8)) : 0;
-      const smoothing = 1 - Math.exp(-dt * 7);
+      const smoothing = 1 - Math.exp(-dt * 9);
       if (moving && pointer.active) {
         pointer.followX += (pointer.x - pointer.followX) * (1 - Math.exp(-dt * 15));
         pointer.followY += (pointer.y - pointer.followY) * (1 - Math.exp(-dt * 15));
@@ -85,8 +88,19 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
         context.fillRect(pointer.followX - 190, pointer.followY - 190, 380, 380);
       }
       const positions = particles.map((p) => {
-        const homeX = p.x + Math.sin(clock * p.speed + p.phase) * 20;
-        const homeY = p.y + Math.cos(clock * p.speed * 0.8 + p.phase) * 24;
+        // Continuous drift with seamless offscreen wrapping; slower on phones.
+        const pace = width < 700 ? 0.7 : 1;
+        if (moving) {
+          const margin = 44;
+          p.x += p.vx * dt * pace;
+          p.y += p.vy * dt * pace;
+          if (p.x < -margin) p.x = width + margin;
+          else if (p.x > width + margin) p.x = -margin;
+          if (p.y < -margin) p.y = height + margin;
+          else if (p.y > height + margin) p.y = -margin;
+        }
+        const homeX = p.x + Math.sin(clock * p.speed + p.phase) * 12;
+        const homeY = p.y + Math.cos(clock * p.speed * 0.8 + p.phase) * 14;
         const dx = pointer.followX - homeX, dy = pointer.followY - homeY;
         const pull = Math.max(0, 1 - Math.hypot(dx, dy) / 220) * pointer.influence;
         p.offsetX = moving ? p.offsetX + (dx * pull * 0.85 - p.offsetX) * smoothing : 0;
@@ -100,7 +114,7 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
         glow.addColorStop(1, `rgba(${rgb},0)`);
         context.fillStyle = glow;
         context.fillRect(x - glowRadius, y - glowRadius, glowRadius * 2, glowRadius * 2);
-        context.fillStyle = `rgba(${rgb},${Math.min(0.95, p.alpha + pull * 0.25)})`;
+        context.fillStyle = `rgba(${rgb},${Math.min(0.95, p.alpha + pull * 0.30)})`;
         context.beginPath();
         context.arc(x, y, p.radius + pull * 0.9, 0, Math.PI * 2);
         context.fill();

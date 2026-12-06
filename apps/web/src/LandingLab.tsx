@@ -108,14 +108,18 @@ const categories = ["All topics","Getting started","Tickets","Knowledge","Access
 
 export function LandingFAQ() {
   const [query,setQuery]=useState("");
+  const [showAll,setShowAll]=useState(false);
   const [category,setCategory]=useState<(typeof categories)[number]>("All topics");
   const filtered=faq.filter(([topic,q,a])=>(category==="All topics"||topic===category)&&[q,a].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const limited = !showAll && !query.trim() && category === "All topics";
+  const shown = limited ? filtered.slice(0,6) : filtered;
   return <section id="faq" className="landing-section landing-wrap landing-faq faq-expanded">
     <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">07 / HELP CENTER</span><h2>Answers, without the guesswork.</h2><p>Find practical information about tickets, permissions and using ResolveIT.</p>
-      <div className="faq-tools"><label htmlFor="faq-search">Search frequently asked questions</label><div className="faq-search"><Search size={19} aria-hidden="true"/><input id="faq-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search by keyword…" /></div><label htmlFor="faq-category">Topic</label><select id="faq-category" value={category} onChange={e=>setCategory(e.target.value as typeof category)}>{categories.map(c=><option key={c}>{c}</option>)}</select><div className="faq-count" role="status">{filtered.length} matching questions</div>{(query||category!=="All topics")&&<button type="button" onClick={()=>{setQuery("");setCategory("All topics");}}>Clear FAQ filters</button>}</div>
+      <div className="faq-tools"><label htmlFor="faq-search">Search frequently asked questions</label><div className="faq-search"><Search size={19} aria-hidden="true"/><input id="faq-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search by keyword…" /></div><label htmlFor="faq-category">Topic</label><select id="faq-category" value={category} onChange={e=>setCategory(e.target.value as typeof category)}>{categories.map(c=><option key={c}>{c}</option>)}</select><div className="faq-count" role="status">{shown.length} of {filtered.length} matching questions</div>{(query||category!=="All topics")&&<button type="button" onClick={()=>{setQuery("");setCategory("All topics");}}>Clear FAQ filters</button>}</div>
     </div>
     <div className="landing-faq-list" data-scroll-reveal="">
-      {filtered.map(([topic,question,answer])=><details key={question}><summary><span><small>{topic}</small>{question}</span><ChevronDown aria-hidden="true"/></summary><p>{answer}</p></details>)}
+      {shown.map(([topic,question,answer])=><details key={question}><summary><span><small>{topic}</small>{question}</span><ChevronDown aria-hidden="true"/></summary><p>{answer}</p></details>)}
+      {!query.trim() && category === "All topics" && filtered.length > 6 && <button type="button" className="faq-show-all" aria-expanded={showAll} onClick={()=>setShowAll(value=>!value)}>{showAll ? "Show fewer questions" : "View all " + filtered.length + " questions"}<ChevronDown size={17} aria-hidden="true"/></button>}
       {!filtered.length&&<div className="faq-empty"><BookOpen size={24} aria-hidden="true"/><strong>No matching questions</strong><p>Try another keyword or clear the filters.</p></div>}
     </div>
   </section>;
@@ -130,5 +134,32 @@ export function DeveloperProfiles() {
   return <section className="developer-footer" aria-label="Developer profiles">
     <div><span className="landing-kicker">BUILT &amp; DESIGNED BY</span><strong>Randy M. Alonzo</strong><p>Connect with the developer behind ResolveIT.</p></div>
     <div className="developer-links">{profiles.map(({label,detail,href,icon:Icon})=><a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label + " (opens in a new tab)"}><Icon size={22} aria-hidden="true"/><span><strong>{label}</strong><small>{detail}</small></span><ArrowUpRight size={16} aria-hidden="true"/></a>)}</div>
+  </section>;
+}
+
+
+/** Direct client inquiries use the developer's supplied public profile.
+ * This is a contact route, not a form that pretends to submit a message. */
+export function ClientInquiry() {
+  return <section id="contact" className="landing-section landing-wrap client-section">
+    <div className="client-frame" data-scroll-reveal="card">
+      <div className="client-copy">
+        <span className="landing-kicker">08 / WORK WITH THE DEVELOPER</span>
+        <h2>Have a project in mind?</h2>
+        <p>Interested in ResolveIT, a custom service desk or a web application for your organization? Let's discuss what you need and how it could work.</p>
+        <div className="client-actions">
+          <a className="button primary" href="https://www.linkedin.com/in/randy-m-alonzo/" target="_blank" rel="noopener noreferrer"><Linkedin size={18} aria-hidden="true"/> Connect on LinkedIn <ArrowUpRight size={16} aria-hidden="true"/></a>
+          <a className="button client-secondary" href="https://github.com/ailevated-randy-alonzo" target="_blank" rel="noopener noreferrer"><Github size={18} aria-hidden="true"/> View my projects <ArrowUpRight size={16} aria-hidden="true"/></a>
+        </div>
+        <span className="client-note">Project inquiries and professional connections · Opens external profiles</span>
+      </div>
+      <div className="client-profile">
+        <div className="client-identity"><span className="client-avatar" aria-hidden="true">RA</span><div><strong>Randy M. Alonzo</strong><span>Developer of ResolveIT</span></div></div>
+        <div className="client-divider"/>
+        <span className="client-label">Topics we can discuss</span>
+        <ul><li><CheckCircle2 size={18} aria-hidden="true"/> Custom web applications</li><li><CheckCircle2 size={18} aria-hidden="true"/> IT service desk workflows</li><li><CheckCircle2 size={18} aria-hidden="true"/> Product UI and user experience</li></ul>
+        <a href="#simulation" className="client-demo-link">See the interactive product demo <ArrowUpRight size={15} aria-hidden="true"/></a>
+      </div>
+    </div>
   </section>;
 }

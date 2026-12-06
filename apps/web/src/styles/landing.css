@@ -969,12 +969,18 @@ html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
 
 /* Layered, substantial surfaces and functional public product tools. */
 .landing {
-  --panel-edge: #9db5d2;
+  --panel-edge: #b2c3d9;
   --panel-shadow: 0 2px 0 #dce6f2, 0 8px 24px #183e7010;
+  --semantic-amber: #854d0e;
+  --semantic-green: #166534;
+  --semantic-red: #b91c1c;
 }
 :root[data-theme="dark"] .landing {
-  --panel-edge: #49617f;
+  --panel-edge: #415773;
   --panel-shadow: 0 2px 0 #070e1b, 0 8px 24px #00000024;
+  --semantic-amber: #f4c77d;
+  --semantic-green: #9bdfb0;
+  --semantic-red: #fda4a4;
 }
 .landing .landing-feature, .landing .landing-role, .landing .confidence-grid, .landing .landing-lifecycle, .landing .lab-frame {
   border: 2px solid var(--panel-edge); background: var(--site-panel); box-shadow: var(--panel-shadow); border-radius: 12px;
@@ -1111,4 +1117,59 @@ html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
   .workflow-grid { grid-template-columns: minmax(0,1fr); gap: 10px; }
   .workflow-controls, .workflow-history { padding: 12px; }
   .workflow-roles button { font-size: 11px; }
+}
+
+
+/* Client-ready finish: a purposeful blue accent, content-specific states,
+   restrained borders and compact professional contact. */
+.landing .landing-hero-copy h1 { letter-spacing: -.04em; font-weight: 800; }
+.landing .signature-hero .landing-hero-tools { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 6px 15px; }
+.landing-project-link { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; font-size: 13px; font-weight: 650; color: var(--lp-accent); }
+.landing-project-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.landing .landing-motion-toggle { background: transparent; color: var(--site-muted); border-color: var(--site-line); }
+.landing .landing-motion-toggle[aria-pressed="true"] { color: var(--lp-accent); }
+.landing .landing-feature, .landing .landing-role { border-width: 2px; box-shadow: var(--panel-shadow); }
+.landing .signature-feature-stage { background: var(--site-inset); }
+.landing .landing-feature h3, .landing .landing-role h3 { color: var(--lp-heading); font-weight: 750; }
+.landing .signature-ticket-priority { color: #f9d18b; background: #392b19; border-color: #785a2d; }
+.landing .signature-status[data-status="In progress"] { color: #b5d4ff; background: #243e60; }
+.landing .signature-status[data-status="Closed"] { color: #a3e2b4; background: #213e32; }
+.landing .lab-priority[data-priority="P1"] { color: var(--semantic-red); }
+.landing .lab-priority[data-priority="P2"] { color: var(--semantic-amber); }
+.landing .lab-priority[data-priority="P4"] { color: var(--semantic-green); }
+.landing .lab-levels button, .landing .workflow-roles button { border-radius: 7px; }
+.landing .faq-show-all { display: flex; justify-content: space-between; width: 100%; gap: 12px; margin: 13px 0; min-height: 44px; color: var(--lp-accent); background: var(--site-inset); border: 1px solid var(--panel-edge); font-size: 14px; font-weight: 700; }
+.landing .faq-show-all[aria-expanded="true"] svg { transform: rotate(180deg); }
+.landing .client-section { padding-block: 24px 30px; }
+.client-frame { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: clamp(18px,3.5vw,48px); align-items: center; background: var(--site-panel); border: 2px solid var(--panel-edge); border-radius: 15px; padding: clamp(22px,3.5vw,40px); box-shadow: var(--panel-shadow); }
+.client-copy { min-width: 0; }
+.landing .client-copy h2 { font-size: clamp(28px,3.4vw,46px); font-weight: 780; letter-spacing: -.04em; line-height: 1.12; margin: 10px 0 13px; }
+.client-copy p { font-size: 16px; line-height: 1.65; font-weight: 550; color: var(--site-muted); max-width: 56ch; }
+.client-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 21px; }
+.landing .client-actions .button { min-height: 48px; gap: 8px; padding-inline: 14px; font-size: 14px; font-weight: 700; }
+.landing .client-secondary { background: var(--site-inset); color: var(--lp-heading); border: 1px solid var(--panel-edge); }
+.landing .client-secondary:hover { border-color: var(--lp-accent); color: var(--lp-accent); }
+.client-note { display: block; color: var(--site-muted); font-size: 12px; font-weight: 550; margin-top: 13px; }
+.client-profile { min-width: 0; border: 1px solid var(--panel-edge); background: var(--site-inset); border-radius: 10px; padding: 20px; display: grid; gap: 14px; }
+.client-identity { display: flex; align-items: center; gap: 12px; }
+.client-avatar { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 10px; background: #1d4ed8; color: #fff; font-size: 19px; font-weight: 800; }
+.client-identity > div { min-width: 0; display: grid; gap: 3px; }
+.client-identity strong { font-size: 18px; color: var(--lp-heading); font-weight: 750; }
+.client-identity > div > span, .client-label { color: var(--site-muted); font-size: 13px; font-weight: 650; }
+.client-divider { height: 1px; background: var(--site-line); }
+.client-profile ul { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.client-profile li { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; font-weight: 650; color: var(--lp-heading); }
+.client-profile li svg { flex: none; color: var(--lp-accent); }
+.client-demo-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--lp-accent); font-size: 13px; font-weight: 700; }
+.client-demo-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.landing .landing-bottom { background: #122849; border: 2px solid #315888; border-radius: 13px; }
+.landing .landing-bottom .primary { background: #fff; border-color: #fff; color: #173a70; }
+.landing .landing-bottom .primary:hover { background: #dbeafe; border-color: #dbeafe; }
+.landing .landing-bottom p { color: #d2e3fa; font-weight: 550; }
+@media (min-width: 1151px) { .landing .landing-links { gap: 2px; } .landing .landing-links a { padding-inline: 8px; } }
+@media (max-width: 760px) {
+  .landing .signature-hero .landing-hero-tools { justify-content: center; }
+  .client-frame { grid-template-columns: minmax(0,1fr); padding: 18px; gap: 18px; }
+  .client-profile { padding: 15px; }
+  .client-actions .button { width: 100%; justify-content: center; }
 }

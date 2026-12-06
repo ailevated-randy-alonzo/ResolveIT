@@ -304,6 +304,8 @@ test("v2.2 priority simulator, FAQ search and developer profiles", async ({ page
   await lab.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(lab.locator(".lab-priority")).toContainText("P2");
   const faq = page.locator("#faq");
+  await expect(faq.locator("details")).toHaveCount(6);
+  await faq.getByRole("button", { name: "View all 18 questions" }).click();
   await expect(faq.locator("details")).toHaveCount(18);
   await faq.getByLabel("Topic", { exact: true }).selectOption("Tickets");
   await expect(faq.locator("details")).toHaveCount(5);
@@ -361,4 +363,26 @@ test("v2.2 public navigation indicates current section", async ({page})=>{
   await expect(nav.getByRole("link",{name:"Try demo",exact:true})).toHaveAttribute("aria-current","location");
   await nav.getByRole("link",{name:"FAQ",exact:true}).click();
   await expect(nav.getByRole("link",{name:"FAQ",exact:true})).toHaveAttribute("aria-current","location");
+});
+
+test("v2.2 client inquiries use real profile links and FAQ stays compact", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  const nav=page.getByRole("navigation",{name:"Product navigation"});
+  await nav.getByRole("link",{name:"Contact",exact:true}).click();
+  const contact=page.locator("#contact");
+  await expect(contact.getByRole("link",{name:/Connect on LinkedIn/})).toHaveAttribute("href","https://www.linkedin.com/in/randy-m-alonzo/");
+  await expect(contact.getByRole("link",{name:/View my projects/})).toHaveAttribute("href","https://github.com/ailevated-randy-alonzo");
+  await expect(contact.getByRole("link",{name:/Connect on LinkedIn/})).toHaveAttribute("rel","noopener noreferrer");
+  const faq=page.locator("#faq");
+  await expect(faq.locator("details")).toHaveCount(6);
+  await faq.getByRole("button",{name:"View all 18 questions"}).click();
+  await expect(faq.locator("details")).toHaveCount(18);
+  await faq.getByRole("button",{name:"Show fewer questions"}).click();
+  await expect(faq.locator("details")).toHaveCount(6);
+  for (const width of [320,390,768,1024,1440]) {
+    await page.setViewportSize({width,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
 });

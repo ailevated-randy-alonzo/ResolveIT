@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 
-const sections = ["product-preview", "features", "how-it-works", "simulation", "teams", "faq"];
+const sections = ["product-preview", "features", "how-it-works", "simulation", "teams", "faq", "contact"];
 
 /** Track the nearest section above the reading line; do not change scroll or focus. */
 export function useLandingNavigation(root: RefObject<HTMLElement | null>) {
