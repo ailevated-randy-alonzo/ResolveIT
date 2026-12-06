@@ -711,3 +711,43 @@ test("performance: public build assets negotiate compression without changing de
     }
   }
 });
+
+
+test("performance: mobile deferred sections keep anchored navigation and accessible controls", async ({page}) => {
+  await page.setViewportSize({width:412,height:823});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/");
+  const main=page.locator(".landing");
+  await expect(main).toHaveAttribute("data-reveal-motion","off");
+  await expect(page.locator("#features")).toHaveCSS("content-visibility","auto");
+  const nav=page.getByRole("navigation",{name:"Product navigation"});
+  await nav.getByRole("link",{name:"FAQ",exact:true}).click();
+  await expect(page).toHaveURL(/#faq$/);
+  const search=page.getByRole("textbox",{name:"Search frequently asked questions"});
+  await search.fill("priority");
+  await expect(search).toHaveValue("priority");
+  await expect(page.locator("#faq details")).not.toHaveCount(0);
+  await nav.getByRole("link",{name:"Contact",exact:true}).click();
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(page.getByRole("heading",{name:"Have a project in mind?"})).toBeVisible();
+  await page.locator("#contact summary").click();
+  await expect(page.locator("#brief-goal")).toBeVisible();
+  await page.getByRole("link",{name:"Back to top"}).click();
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(5);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.setViewportSize({width:1440,height:900});
+  await expect(page.locator("#features")).toHaveCSS("content-visibility","visible");
+});
+
+test("public discovery: robots rules and local font preload are served", async ({page})=>{
+  await page.goto("/");
+  const robots=await page.request.get("/robots.txt");
+  expect(robots.ok()).toBe(true);
+  expect(robots.headers()["content-type"]).toContain("text/plain");
+  expect(await robots.text()).toContain("Disallow: /app/");
+  const preload=page.locator('link[rel="preload"][as="font"][href*="inter-latin-wght-normal-"]');
+  await expect(preload).toHaveCount(1);
+  const font=await page.request.get((await preload.getAttribute("href"))!);
+  expect(font.ok()).toBe(true);
+  expect(font.headers()["content-type"]).toContain("font/woff2");
+});

@@ -24,3 +24,16 @@ for (const file of files) {
   gzipped += compressedGz.length;
 }
 console.log(`Precompressed ${files.length} public assets: ${(original / 1024).toFixed(1)} KiB → ${(brotli / 1024).toFixed(1)} KiB Brotli / ${(gzipped / 1024).toFixed(1)} KiB gzip.`);
+
+// Resolve the fingerprinted Latin font from this build rather than hardcoding
+// a hash. Other Unicode subsets remain available through the original CSS.
+const latinFont = (await readdir(root)).find(name => /^inter-latin-wght-normal-[A-Za-z0-9_-]{8}\.woff2$/.test(name));
+if (latinFont) {
+  const documentPath = resolve("dist/web/index.html");
+  const html = await readFile(documentPath, "utf8");
+  const preload = '<link rel="preload" as="font" type="font/woff2" href="/assets/' + latinFont + '" crossorigin>';
+  if (!html.includes(preload)) {
+    await writeFile(documentPath, html.replace("</head>", "  " + preload + "\n  </head>"));
+  }
+  console.log("Preloaded local Latin Inter font.");
+}

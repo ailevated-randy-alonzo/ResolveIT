@@ -87,7 +87,7 @@ export function LandingJourney() {
           <p key={step} className="journey-detail">{scene.detail}</p>
           <div key={step} className="journey-record-event"><SceneIcon size={20} aria-hidden="true"/><div><strong>{scene.event}</strong><span>{scene.role}</span></div></div>
         </div>
-        <div className="journey-controls" role="group" aria-label="Resolution story stages">{chapters.map((item,index)=><button key={item.title} type="button" aria-label={item.title} aria-pressed={index===step} onClick={()=>select(index)}><span>{String(index+1).padStart(2,"0")}</span><strong>{["Report","Assign","Resolve","Close"][index]}</strong></button>)}</div>
+        <div className="journey-controls" role="group" aria-label="Resolution story stages">{chapters.map((item,index)=><button key={item.title} type="button" aria-label={index===2?"Resolve — Restore service":item.title} aria-pressed={index===step} onClick={()=>select(index)}><span>{String(index+1).padStart(2,"0")}</span><strong>{["Report","Assign","Resolve","Close"][index]}</strong></button>)}</div>
         <p className="journey-caption">{scrollDriven?"Scroll to follow the incident, or choose a stage.":"Choose a stage to follow the incident."} · No live records</p>
       </div>
       <div className="journey-chapters">{chapters.map(({title,role,text,icon:Icon},index)=><article className="journey-chapter" key={title} data-journey-chapter={index} data-active={index===step}>

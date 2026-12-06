@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { useScrollReveal } from "./useScrollReveal";
 import { useScrollProgress } from "./useScrollProgress";
@@ -233,7 +233,7 @@ function IncidentStory() {
   </div>;
 }
 
-export default function Landing({ signedIn, role }: { signedIn: boolean; role?: User["role"] }) {
+function Landing({ signedIn, role }: { signedIn: boolean; role?: User["role"] }) {
   const content = useRef<HTMLElement>(null);
   const progress = useScrollProgress();
   const activeSection = useLandingNavigation(content);
@@ -381,3 +381,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
     </div>
   );
 }
+
+// Anonymous session discovery does not change the landing props; avoid
+// reconciling the full public page when undefined becomes null in App.
+export default memo(Landing);

@@ -1319,3 +1319,20 @@ html:has(.landing) { scroll-behavior: auto; }
       radial-gradient(circle at 77% 87%, color-mix(in srgb, var(--lp-accent) 38%, transparent) 0 1px, transparent 2px);
   }
 }
+
+
+/* Defer rendering far-offscreen sections on default narrow-screen visits.
+   Keep all DOM, links and controls available to search and accessibility tools.
+   Reserve approximate block sizes until the browser measures the real section;
+   remember actual sizes thereafter. Motion opt-in uses the full layout. */
+@media (max-width: 767px) {
+  .landing[data-reveal-motion="off"] :is(.editorial-platform,.editorial-teams,.editorial-confidence,#faq,.project-case-study,.client-section) {
+    content-visibility: auto;
+  }
+  .landing[data-reveal-motion="off"] .editorial-platform { contain-intrinsic-block-size: auto 1700px; }
+  .landing[data-reveal-motion="off"] .editorial-teams { contain-intrinsic-block-size: auto 1300px; }
+  .landing[data-reveal-motion="off"] .editorial-confidence { contain-intrinsic-block-size: auto 700px; }
+  .landing[data-reveal-motion="off"] #faq { contain-intrinsic-block-size: auto 900px; }
+  .landing[data-reveal-motion="off"] .project-case-study { contain-intrinsic-block-size: auto 1450px; }
+  .landing[data-reveal-motion="off"] .client-section { contain-intrinsic-block-size: auto 1080px; }
+}
