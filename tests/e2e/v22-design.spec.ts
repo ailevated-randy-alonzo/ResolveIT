@@ -55,3 +55,31 @@ test("v2.2 workspace keeps analytical panels and ticket queue usable in both the
   await expect(notes).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Internal notes are visible to authorized support staff only.", { exact: true })).toBeVisible();
 });
+
+test("v2.2 landing sections reveal again when scrolling in either direction", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const card = page.locator(".landing-feature").first();
+  await expect(card).toHaveAttribute("data-reveal-state", "waiting");
+  await expect(card).toHaveCSS("opacity", "0");
+  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(card).toHaveAttribute("data-reveal-state", "shown");
+  await expect(card).toHaveCSS("opacity", "1");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(card).toHaveAttribute("data-reveal-state", "waiting");
+  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(card).toHaveAttribute("data-reveal-state", "shown");
+  await expect(card).toHaveCSS("opacity", "1");
+});
+
+test("v2.2 scroll reveal respects reduced motion and keeps content visible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const card = page.locator(".landing-feature").first();
+  await expect(card).toHaveCSS("opacity", "1");
+  await expect(card.locator(".landing-feature-copy")).toHaveCSS("translate", "none");
+  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(card).toHaveCSS("opacity", "1");
+});

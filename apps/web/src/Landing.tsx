@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { useScrollReveal } from "./useScrollReveal";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CheckCheck, ClipboardList,
   Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity,
@@ -21,7 +23,7 @@ const roles = [
 
 function ProductPreview() {
   return (
-    <figure className="landing-preview">
+    <figure className="landing-preview" data-scroll-reveal="">
       <div className="lp-window" aria-hidden="true">
         <div className="lp-window-top">
           <div className="lp-window-dots"><i /><i /><i /></div>
@@ -90,6 +92,8 @@ function CapabilityVisual({ index }: { index: number }) {
 }
 
 export default function Landing({ signedIn }: { signedIn: boolean }) {
+  const content = useRef<HTMLElement>(null);
+  useScrollReveal(content);
   const destination = signedIn ? "/app/dashboard" : "/login";
   const action = signedIn ? "Open workspace" : "Sign in";
   return (
@@ -102,7 +106,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
           <div className="landing-actions"><ThemeToggle /><Link className="landing-signin" to={destination}>{action}<ArrowUpRight aria-hidden="true" /></Link>{!signedIn && <Link className="button primary landing-start" to="/register">Get started<ArrowRight aria-hidden="true" /></Link>}</div>
         </div>
       </header>
-      <main id="landing-main" tabIndex={-1}>
+      <main ref={content} id="landing-main" tabIndex={-1}>
         <section className="landing-hero landing-wrap" id="product">
           <div className="landing-hero-copy">
             <span className="landing-kicker"><span /> THE IT SERVICE OPERATIONS WORKSPACE</span>
@@ -111,18 +115,18 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
             <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#features">Explore the platform<ArrowUpRight aria-hidden="true" /></a></div>
           </div>
           <ProductPreview />
-          <div className="landing-trust" role="group" aria-label="Platform capabilities"><span><Ticket aria-hidden="true" /> End-to-end ticket management</span><span><LayoutDashboard aria-hidden="true" /> Operational visibility</span><span><ShieldCheck aria-hidden="true" /> Role-based access</span></div>
+          <div className="landing-trust" data-scroll-reveal="" role="group" aria-label="Platform capabilities"><span><Ticket aria-hidden="true" /> End-to-end ticket management</span><span><LayoutDashboard aria-hidden="true" /> Operational visibility</span><span><ShieldCheck aria-hidden="true" /> Role-based access</span></div>
         </section>
         <section id="features" className="landing-section landing-wrap">
-          <div className="landing-section-head"><span className="landing-kicker">01 / THE PLATFORM</span><h2>Everything your service desk needs.<br/>Nothing in its way.</h2><p>Purpose-built tools for the everyday work of IT support.</p></div>
-          <div className="landing-feature-grid">{features.map(({ icon: Icon, title, text }, i) => <article className="landing-feature" key={title}><div className="landing-feature-copy"><div className="landing-icon"><Icon aria-hidden="true" /></div><h3>{title}</h3><p>{text}</p></div><CapabilityVisual index={i}/></article>)}</div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">01 / THE PLATFORM</span><h2>Everything your service desk needs.<br/>Nothing in its way.</h2><p>Purpose-built tools for the everyday work of IT support.</p></div>
+          <div className="landing-feature-grid">{features.map(({ icon: Icon, title, text }, i) => <article className="landing-feature" data-scroll-reveal="" key={title}><div className="landing-feature-copy"><div className="landing-icon"><Icon aria-hidden="true" /></div><h3>{title}</h3><p>{text}</p></div><CapabilityVisual index={i}/></article>)}</div>
           <p className="site-caption">Illustrative feature previews · Example records</p>
         </section>
         <section id="teams" className="landing-section landing-wrap">
-          <div className="landing-section-head"><span className="landing-kicker">02 / THE PEOPLE</span><h2>One workspace.<br/>Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
-          <div className="landing-role-grid">{roles.map(({ icon: Icon, title, text }, i) => <article className="landing-role" key={title}><span className="landing-role-number">0{i + 1} / ROLE</span><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p></article>)}</div>
+          <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">02 / THE PEOPLE</span><h2>One workspace.<br/>Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
+          <div className="landing-role-grid">{roles.map(({ icon: Icon, title, text }, i) => <article className="landing-role" data-scroll-reveal="" key={title}><span className="landing-role-number">0{i + 1} / ROLE</span><Icon aria-hidden="true" /><h3>{title}</h3><p>{text}</p></article>)}</div>
         </section>
-        <section className="landing-wrap landing-bottom"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Report. Resolve. Restore.</h2><p>A more focused way to manage the work that keeps IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
+        <section className="landing-wrap landing-bottom" data-scroll-reveal=""><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Report. Resolve. Restore.</h2><p>A more focused way to manage the work that keeps IT running.</p></div><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link></section>
       </main>
       <footer className="landing-footer"><div className="landing-wrap"><Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link><span>IT service operations · ResolveIT</span><Link to={destination}>{action}<ArrowUpRight aria-hidden="true" /></Link></div></footer>
     </div>

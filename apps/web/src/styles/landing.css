@@ -294,3 +294,49 @@ main#content h2 { font-weight: 640; }
   .site-demo { padding: 12px; }
   .site-timeline span { font-size: 9px; }
 }
+
+/* Public-site motion: stable observed boxes, animated contents, no scroll listeners. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing [data-scroll-reveal] {
+    --reveal-duration: 720ms;
+    --reveal-ease: cubic-bezier(.22, 1, .36, 1);
+    --reveal-delay: 0ms;
+  }
+  .landing [data-scroll-reveal][data-reveal-state="waiting"] {
+    opacity: 0;
+    transition: none;
+  }
+  .landing [data-scroll-reveal][data-reveal-state="waiting"] > * {
+    translate: 0 22px;
+    transition: none;
+  }
+  .landing [data-scroll-reveal][data-reveal-state="shown"] {
+    opacity: 1;
+    transition: opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+  }
+  .landing [data-scroll-reveal][data-reveal-state="shown"] > * {
+    translate: 0 0;
+    transition: translate var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+  }
+  .landing-feature-grid > [data-scroll-reveal]:nth-child(even),
+  .landing-role-grid > [data-scroll-reveal]:nth-child(2) {
+    --reveal-delay: 75ms;
+  }
+  .landing-role-grid > [data-scroll-reveal]:nth-child(3) {
+    --reveal-delay: 150ms;
+  }
+  /* Keyboard navigation must never depend on animation timing. */
+  .landing [data-scroll-reveal]:focus-within,
+  .landing [data-scroll-reveal]:focus-within > * {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  @media (max-width: 700px) {
+    .landing .landing-feature-grid > [data-scroll-reveal],
+    .landing .landing-role-grid > [data-scroll-reveal] {
+      --reveal-delay: 0ms;
+      --reveal-duration: 520ms;
+    }
+  }
+}
