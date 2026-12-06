@@ -257,8 +257,8 @@ export function Admin({
               : "Try adjusting your search or filter criteria."}
           </Empty>
         ) : (
-          <div className="tablewrap">
-            <table>
+          <div className={"tablewrap admin-table admin-table-" + section}>
+            <table aria-label={section === "audit" ? "Audit events" : section === "users" ? "User directory" : "Ticket categories"}>
               <thead>
                 <tr>
                   {(section === "audit"
@@ -267,7 +267,7 @@ export function Admin({
                       ? ["Name", "Role", "Account", "Action"]
                       : ["Category", "Description", "Availability", "Action"]
                   ).map((s) => (
-                    <th key={s}>{s}</th>
+                    <th scope="col" key={s}>{s}</th>
                   ))}
                 </tr>
               </thead>
@@ -642,6 +642,7 @@ export function Settings() {
       <div className="settings-grid">
         <section className="panel form-panel">
           <h2>Profile</h2>
+          <p className="settings-intro">Update the name shown in your workspace and support conversations.</p>
           {profile.feedback}
           <form
             onSubmit={(e) => {
@@ -689,6 +690,7 @@ export function Settings() {
         </section>
         <section className="panel form-panel">
           <h2>Change password</h2>
+          <p className="settings-intro">Choose a strong, unique password to protect your account.</p>
           {pw.feedback}
           <form
             onSubmit={(e) => {
@@ -725,7 +727,7 @@ export function Settings() {
                 (newPw.length === 0 ? "" : pwValid ? " valid" : " invalid")
               }
             >
-              <span>Use 12–72 UTF-8 bytes. Spaces are allowed.</span>
+              <span>Use a long password (12–72 UTF-8 bytes). Spaces are allowed.</span>
               {newPw.length > 0 && <span>{pwBytes} / 72 bytes</span>}
             </div>
             <button className="primary" disabled={pw.busy}>

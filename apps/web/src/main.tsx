@@ -54,6 +54,10 @@ import { Knowledge, ArticleEditor, ArticlePage } from "./Knowledge";
 import { Admin, Notifications, Settings } from "./Manage";
 import "@fontsource-variable/inter";
 import "./styles.css";
+import "./styles/theme.css";
+import "./styles/auth.css";
+import "./styles/landing.css";
+import "./styles/workspace.css";
 import { initializeTheme, ThemeToggle } from "./theme";
 
 initializeTheme();

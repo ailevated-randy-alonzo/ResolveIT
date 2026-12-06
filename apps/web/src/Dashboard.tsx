@@ -186,7 +186,7 @@ export default function Dashboard() {
         </Link>
       )}
       <div className="charts console-charts">
-        <section className="panel">
+        <section className="panel console-activity">
           <div className="panel-head">
             <div>
               <h2>Ticket activity</h2>
@@ -268,7 +268,7 @@ export default function Dashboard() {
             </div>
           </details>
         </section>
-        <section className="panel">
+        <section className="panel console-status">
           <div className="panel-head">
             <div>
               <h2>Status breakdown</h2>
@@ -295,9 +295,36 @@ export default function Dashboard() {
             ))}
           </div>
         </section>
+        <section className="panel console-priorities">
+          <div className="panel-head">
+            <div>
+              <h2>Priority breakdown</h2>
+              <small>All time · {scope}</small>
+            </div>
+          </div>
+          <div className="priority-grid">
+            {priorities.map((p) => (
+              <Link
+                key={p}
+                className="priority-item"
+                to={"/app/tickets?priority=" + p}
+              >
+                <span className={"chip " + p}>
+                  <i aria-hidden="true" /> {p} {priorityNames[p]}
+                </span>
+                <strong>{d.priority[p]}</strong>
+                <progress className={"priority-meter " + p} aria-label={`${p} ${priorityNames[p]}`} max={total || 1} value={d.priority[p]} />
+              </Link>
+            ))}
+          </div>
+          <div className="console-resolution">
+            <div className="console-resolution-head"><span>Resolved or closed share</span><strong>{total ? `${completedShare}%` : "—"}</strong></div>
+            <progress aria-label="Resolved or closed share" max={total || 1} value={completed} />
+            <small>{completed} of {total} active tickets</small>
+          </div>
+        </section>
       </div>
-      <div className="console-lower">
-      <section className="panel recent">
+      <section className="panel recent console-recent">
         <div className="panel-head">
           <div>
             <h2>Recent tickets</h2>
@@ -309,35 +336,6 @@ export default function Dashboard() {
         </div>
         <TicketTable rows={d.recent} returnTo="/app/dashboard" />
       </section>
-      <section className="panel console-priorities">
-        <div className="panel-head">
-          <div>
-            <h2>Priority breakdown</h2>
-            <small>All time · {scope}</small>
-          </div>
-        </div>
-        <div className="priority-grid">
-          {priorities.map((p) => (
-            <Link
-              key={p}
-              className="priority-item"
-              to={"/app/tickets?priority=" + p}
-            >
-              <span className={"chip " + p}>
-                <i aria-hidden="true" /> {p} {priorityNames[p]}
-              </span>
-              <strong>{d.priority[p]}</strong>
-              <progress className={"priority-meter " + p} aria-label={`${p} ${priorityNames[p]}`} max={total || 1} value={d.priority[p]} />
-            </Link>
-          ))}
-        </div>
-        <div className="console-resolution">
-          <div className="console-resolution-head"><span>Resolved or closed share</span><strong>{total ? `${completedShare}%` : "—"}</strong></div>
-          <progress aria-label="Resolved or closed share" max={total || 1} value={completed} />
-          <small>{completed} of {total} active tickets</small>
-        </div>
-      </section>
-      </div>
     </>
   );
 }

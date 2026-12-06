@@ -722,14 +722,14 @@ export function TicketTable({
 }) {
   return rows.length ? (
     <div className="tablewrap ticket-table">
-      <table>
+      <table aria-label={queue ? "Unassigned ticket queue" : "Support tickets"}>
         <thead>
           <tr>
-            <th>Ticket</th>
-            <th>Priority</th>
-            <th>{queue ? "Category" : "Status"}</th>
-            <th>{queue ? "Received" : "Assignee"}</th>
-            {queue && <th>Action</th>}
+            <th scope="col">Ticket</th>
+            <th scope="col">Priority</th>
+            <th scope="col">{queue ? "Category" : "Status"}</th>
+            <th scope="col">{queue ? "Received" : "Assignee"}</th>
+            {queue && <th scope="col">Action</th>}
           </tr>
         </thead>
         <tbody>

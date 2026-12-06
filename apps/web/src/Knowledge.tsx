@@ -355,7 +355,7 @@ export function ArticlePage() {
           )
         }
       />
-      <article className="panel pad">
+      <article className="panel pad knowledge-reader">
         <div className="article-meta-bar">
           <span className={"chip " + a.status}>
             <i aria-hidden="true" />

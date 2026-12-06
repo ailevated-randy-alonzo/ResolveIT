@@ -13,6 +13,11 @@ import {
   MessageSquare,
   History,
   LockKeyhole,
+  Pencil,
+  UserRound,
+  ArrowRight,
+  Archive,
+  ArchiveRestore,
   X,
 } from "lucide-react";
 import {
@@ -592,6 +597,7 @@ function Conversation({ t }: { t: Detail }) {
             key={name}
             disabled={act.busy}
             className={tab === name ? "selected" : ""}
+            aria-pressed={tab === name}
             onClick={() => {
               setTab(name);
               setPg(1);
@@ -611,6 +617,7 @@ function Conversation({ t }: { t: Detail }) {
       </div>
       <div className="pad">
         {act.feedback}
+        {internal && <p className="conversation-privacy"><LockKeyhole size={15} aria-hidden="true" /> Internal notes are visible to authorized support staff only.</p>}
         {current.error ? (
           <State error={current.error} retry={current.refresh} />
         ) : !current.data ? (
@@ -699,6 +706,7 @@ function Conversation({ t }: { t: Detail }) {
                 }
               />
             </label>
+            <p className="reply-visibility">{internal ? "This note is not shared with the requester." : "This reply is visible to the requester and authorized support staff."}</p>
             <button className="primary" disabled={act.busy || !body.trim()}>
               {internal ? "Add note" : "Post reply"}
             </button>
@@ -804,7 +812,7 @@ export function TicketDetail() {
               <h3>Available actions</h3>
               {t.permissions.edit && (
                 <button type="button" onClick={() => set("Edit ticket")}>
-                  Edit ticket
+                  <Pencil size={15} aria-hidden="true" /> Edit ticket
                 </button>
               )}
               {user.role === "ADMIN" &&
@@ -814,7 +822,7 @@ export function TicketDetail() {
                     type="button"
                     onClick={() => set("Assign technician")}
                   >
-                    Assign technician
+                    <UserRound size={15} aria-hidden="true" /> Assign technician
                   </button>
                 )}
               {t.permissions.transitions.map((s) => (
@@ -827,6 +835,7 @@ export function TicketDetail() {
                     set("Change status");
                   }}
                 >
+                  <ArrowRight size={15} aria-hidden="true" />
                   {s === "IN_PROGRESS" && t.status === "RESOLVED"
                     ? "Reopen ticket"
                     : "Move to " + statusNames[s]}
@@ -840,6 +849,7 @@ export function TicketDetail() {
                     set(t.archivedAt ? "Restore ticket" : "Archive ticket")
                   }
                 >
+                  {t.archivedAt ? <ArchiveRestore size={15} aria-hidden="true" /> : <Archive size={15} aria-hidden="true" />}
                   {t.archivedAt ? "Restore ticket" : "Archive ticket"}
                 </button>
               )}

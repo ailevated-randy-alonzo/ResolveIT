@@ -176,7 +176,7 @@ export function Auth({
             </label>
             <Password auto={signup ? "new-password" : "current-password"} />
             {signup && (
-              <small>Use 12–72 UTF-8 bytes. Spaces are welcome.</small>
+              <small>Use a long, memorable password. The allowed length is 12–72 UTF-8 bytes; spaces are welcome.</small>
             )}
             <button className="primary wide" disabled={act.busy}>
               {act.busy
