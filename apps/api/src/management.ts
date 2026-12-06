@@ -207,6 +207,44 @@ management.get("/audit-logs", allowed("ADMIN"), async (req, res) => {
   );
 });
 
+function articleExcerpt(body: string, maxLength = 180): string {
+  const clean = body
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .trim()
+        .replace(/^#{1,6}\s+/, "")
+        .replace(/^>\s+/, "")
+        .replace(/^[-*]\s+/, "")
+        .replace(/^\d+\.\s+/, "")
+        .replace(/`([^`]+)`/g, "$1")
+        .trim(),
+    )
+    .filter(
+      (line) =>
+        line.length > 0 &&
+        !/^(symptoms|before you start|prerequisites|troubleshooting steps|verify the fix|when to escalate)$/i.test(
+          line,
+        ),
+    )
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const characters = Array.from(clean);
+
+  if (characters.length <= maxLength) return clean;
+
+  const prefix = characters.slice(0, maxLength - 1).join("");
+  const boundary = prefix.lastIndexOf(" ");
+  const shortened =
+    boundary >= prefix.length * 0.7
+      ? prefix.slice(0, boundary)
+      : prefix;
+
+  return shortened.trimEnd() + "\u2026";
+}
+
 const articleBrief = {
   id: true,
   title: true,
@@ -256,12 +294,17 @@ management.get("/articles", async (req, res) => {
   };
   res.json(
     page(
-      await db.knowledgeArticle.findMany({
-        where,
-        select: articleBrief,
-        ...slice(q),
-        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-      }),
+      (
+        await db.knowledgeArticle.findMany({
+          where,
+          select: { ...articleBrief, body: true },
+          ...slice(q),
+          orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+        })
+      ).map(({ body, ...article }) => ({
+        ...article,
+        excerpt: articleExcerpt(body),
+      })),
       await db.knowledgeArticle.count({ where }),
       q,
     ),

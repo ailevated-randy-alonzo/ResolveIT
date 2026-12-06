@@ -61,16 +61,24 @@ export type Detail = Row & {
   resolutionSummary: string | null;
   permissions: { edit: boolean; internal: boolean; transitions: Status[] };
 };
-export type Article = {
+type ArticleBase = {
   id: string;
   title: string;
-  body: string;
   category: Person;
-  categoryId: string;
   author: Person;
-  authorId: string;
   status: "PUBLISHED" | "DRAFT";
+  publishedAt: string | null;
   updatedAt: string;
+};
+
+export type ArticleSummary = ArticleBase & {
+  excerpt: string;
+};
+
+export type Article = ArticleBase & {
+  body: string;
+  categoryId: string;
+  authorId: string;
 };
 export type Meta = {
   page: number;

@@ -24,7 +24,7 @@ import {
   Pager,
   KnowledgeSkeleton,
   ArticleSkeleton,
-  extractExcerpt,
+  type ArticleSummary,
   query,
   useAccount,
   useAction,
@@ -158,7 +158,7 @@ export function Knowledge() {
   };
 
   const cats = useOptions<Category>("/categories");
-  const r = useData<Article[]>(
+  const r = useData<ArticleSummary[]>(
     "/articles?" +
       query({
         q: params.get("q") || "",
@@ -270,11 +270,11 @@ export function Knowledge() {
                 <span className="chip">{a.category.name}</span>
               </div>
               <h2>{a.title}</h2>
-<p className="article-excerpt">
-  {typeof a.body === "string" && a.body.trim()
-    ? extractExcerpt(a.body)
-    : "Open this guide to view troubleshooting instructions."}
-</p>              <div className="article-card-foot">
+              <p className="article-excerpt">
+                {a.excerpt?.trim() ||
+                  "Open this guide to view its full content."}
+              </p>
+              <div className="article-card-foot">
                 <span>Updated {day(a.updatedAt)}</span>
                 <span className="read-cue">
                   Read guide <ArrowUpRight size={15} aria-hidden="true" />

@@ -576,6 +576,97 @@ describe("PostgreSQL service desk", () => {
       ).status,
     ).toBe(422);
   });
+  it("Returns bounded article excerpts without exposing full bodies or private drafts", async () => {
+    const title = "Excerpt regression " + run;
+    const body =
+      "## Symptoms\n\n" +
+      "The workstation cannot connect to the corporate network.\n\n" +
+      "## Troubleshooting steps\n\n" +
+      "1. Check the network adapter and verify connectivity.\n" +
+      "2. Confirm the configured network settings.\n" +
+      "3. Restart the affected application if necessary.\n" +
+      "4. Escalate unresolved connectivity issues to the service desk.";
+
+    const created = await tech.send("post", "/articles", {
+      title,
+      body,
+      categoryId: cat,
+    });
+
+    expect(created.status).toBe(201);
+
+    const articleId = created.body.data.id;
+    const path = "/articles/" + articleId;
+    const search = "?q=" + encodeURIComponent(title);
+
+    const drafts = await tech
+      .get("/articles" + search + "&scope=drafts")
+      .expect(200);
+
+    expect(drafts.body.data).toHaveLength(1);
+
+    const summary = drafts.body.data[0];
+
+    expect(summary.id).toBe(articleId);
+    expect(summary.excerpt).toContain(
+      "The workstation cannot connect to the corporate network.",
+    );
+    expect(Array.from(summary.excerpt).length).toBeLessThanOrEqual(180);
+    expect(summary.excerpt).not.toContain("##");
+    expect(summary.excerpt).not.toContain("1. Check");
+    expect(summary).not.toHaveProperty("body");
+    expect(summary).not.toHaveProperty("authorId");
+
+    const privateDrafts = await otherTech
+      .get("/articles" + search + "&scope=drafts")
+      .expect(200);
+
+    expect(privateDrafts.body.data).toHaveLength(0);
+
+    const adminDrafts = await admin
+      .get("/articles" + search + "&scope=drafts")
+      .expect(200);
+
+    expect(adminDrafts.body.data).toHaveLength(1);
+
+    const hidden = await owner
+      .get("/articles" + search)
+      .expect(200);
+
+    expect(hidden.body.data).toHaveLength(0);
+    await owner.get(path).expect(404);
+
+    expect(
+      (await tech.send("post", path + "/publish")).status,
+    ).toBe(200);
+
+    const published = await owner
+      .get("/articles" + search)
+      .expect(200);
+
+    expect(published.body.data).toHaveLength(1);
+    expect(published.body.data[0].excerpt).toBe(summary.excerpt);
+    expect(published.body.data[0]).not.toHaveProperty("body");
+
+    const detail = await owner.get(path).expect(200);
+    expect(detail.body.data.body).toBe(body);
+
+    expect(
+      (await tech.send("post", path + "/unpublish")).status,
+    ).toBe(200);
+
+    const unpublished = await owner
+      .get("/articles" + search)
+      .expect(200);
+
+    expect(unpublished.body.data).toHaveLength(0);
+    await owner.get(path).expect(404);
+
+    expect(
+      (await tech.send("delete", path)).status,
+    ).toBe(204);
+  });
+
   it("Persists draft CRUD, publication and authorship boundaries", async () => {
     const data = {
       title: "Training guide " + run,
