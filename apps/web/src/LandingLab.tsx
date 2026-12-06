@@ -146,12 +146,12 @@ export function ClientInquiry() {
       <div className="client-copy">
         <span className="landing-kicker">08 / WORK WITH THE DEVELOPER</span>
         <h2>Have a project in mind?</h2>
-        <p>Interested in ResolveIT, a custom service desk or a web application for your organization? Let's discuss what you need and how it could work.</p>
+        <p>Looking for an IT service desk, a tailored internal tool or a web application? Share your goals, the workflow you want to improve and the people who will use it. Let’s discuss the right approach.</p>
         <div className="client-actions">
           <a className="button primary" href="https://www.linkedin.com/in/randy-m-alonzo/" target="_blank" rel="noopener noreferrer"><Linkedin size={18} aria-hidden="true"/> Connect on LinkedIn <ArrowUpRight size={16} aria-hidden="true"/></a>
           <a className="button client-secondary" href="https://github.com/ailevated-randy-alonzo" target="_blank" rel="noopener noreferrer"><Github size={18} aria-hidden="true"/> View my projects <ArrowUpRight size={16} aria-hidden="true"/></a>
         </div>
-        <span className="client-note">Project inquiries and professional connections · Opens external profiles</span>
+        <span className="client-note">Open LinkedIn to connect and send a project inquiry. No details are collected on this page.</span>
       </div>
       <div className="client-profile">
         <div className="client-identity"><span className="client-avatar" aria-hidden="true">RA</span><div><strong>Randy M. Alonzo</strong><span>Developer of ResolveIT</span></div></div>

@@ -386,3 +386,28 @@ test("v2.2 client inquiries use real profile links and FAQ stays compact", async
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
+
+
+test("flagship product preview opens a sample incident from the dashboard and queue", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  const preview=page.getByRole("region",{name:"Illustrative workspace"});
+  await preview.getByRole("button",{name:/RIT-000128.*VPN connection issue/}).click();
+  const inspector=preview.getByRole("region",{name:"Sample ticket details"});
+  await expect(inspector).toBeVisible();
+  await expect(inspector.getByRole("heading",{name:"VPN connection issue"})).toBeVisible();
+  await expect(inspector).toContainText("Rowan Finch");
+  await inspector.getByRole("button",{name:"Close details"}).click();
+  await expect(inspector).toHaveCount(0);
+  await preview.getByRole("button",{name:"Account access request",exact:true}).click();
+  await expect(inspector).toContainText("Unassigned");
+  await page.getByLabel("Search sample tickets").fill("Outlook");
+  await expect(inspector).toHaveCount(0);
+  await preview.getByRole("button",{name:"Outlook synchronization",exact:true}).click();
+  await expect(inspector).toContainText("Resolved");
+  for(const width of [320,390,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});
