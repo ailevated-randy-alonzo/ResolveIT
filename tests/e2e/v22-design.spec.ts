@@ -128,8 +128,31 @@ test("v2.2 top reading progress tracks scrolling in both directions and themes",
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await scrollToRatio(0.5);
-  await expect.poll(async () => Math.abs((await ratio()) - 0.5)).toBeLessThan(0.015);
+  // Deferred sections can replace their intrinsic height estimates when
+  // they enter the viewport. Verify the indicator against the live
+  // scroll range first, then verify the requested position after settling.
+  const mobileProgress = () => bar.evaluate((el) => {
+    const scroller = document.scrollingElement ?? document.documentElement;
+    const range = scroller.scrollHeight - scroller.clientHeight;
+    return {
+      actual: range > 0 ? scroller.scrollTop / range : 0,
+      displayed: new DOMMatrixReadOnly(getComputedStyle(el).transform).a,
+    };
+  });
+  for (const target of [0.5, 1, 0.25, 0]) {
+    await scrollToRatio(target);
+    await expect.poll(async () => {
+      const {actual, displayed} = await mobileProgress();
+      return Math.abs(displayed - actual);
+    }).toBeLessThan(0.015);
+    await expect.poll(async () => {
+      const {actual, displayed} = await mobileProgress();
+      // Re-target only if materializing a deferred section moved the
+      // requested fractional position. The next poll verifies both values.
+      if (Math.abs(actual - target) >= 0.015) await scrollToRatio(target);
+      return Math.max(Math.abs(actual - target), Math.abs(displayed - target));
+    }).toBeLessThan(0.015);
+  }
 });
 
 test("v2.2 ambient particles render without capturing controls and respect reduced motion", async ({ page }) => {
