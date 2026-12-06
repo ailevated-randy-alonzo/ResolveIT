@@ -26,12 +26,15 @@ export function LandingJourney() {
       frame = 0;
       if (!enabled()) return;
       const headerBottom = landing.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-      const line = headerBottom + (window.innerHeight - headerBottom) * .39;
+      // Pick the chapter intersecting the center of the unobscured viewport.
+      // Centering a chapter through native scrolling and the explicit stage
+      // controls now uses the same reading position.
+      const line = headerBottom + (window.innerHeight - headerBottom) * .5;
       const rect = section.getBoundingClientRect();
       if (rect.top > line || rect.bottom < headerBottom) return;
-      const tops = cards.map(card=>card.getBoundingClientRect().top);
+      const bounds = cards.map(card=>card.getBoundingClientRect());
       let index = 0;
-      tops.forEach((top,i)=>{if(top<=line) index=i;});
+      bounds.forEach((box,i)=>{if(box.top<=line) index=i;});
       setStep(index);
     };
     const schedule = () => { if (enabled() && !frame) frame = requestAnimationFrame(measure); };
@@ -58,7 +61,12 @@ export function LandingJourney() {
     setStep(index);
     if(scrollDriven) {
       const card=root.current?.querySelector<HTMLElement>(`[data-journey-chapter="${index}"]`);
-      card?.scrollIntoView({block:"center",behavior:"smooth"});
+      if(card) {
+        const headerBottom = root.current?.closest(".landing")?.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+        const readingLine = headerBottom + (window.innerHeight - headerBottom) * .5;
+        const box = card.getBoundingClientRect();
+        window.scrollTo({top:window.scrollY + box.top + box.height / 2 - readingLine,behavior:"smooth"});
+      }
     } else if(fromChapter) {
       root.current?.querySelector(".journey-visual")?.scrollIntoView({block:"nearest",behavior:"auto"});
     }

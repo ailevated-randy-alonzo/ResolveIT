@@ -359,7 +359,8 @@ main#content h2 { font-weight: 640; }
 
 /* Reveal on entering the actual viewport from either direction. The measured
    outer boxes never move: only their contents animate. */
-html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
+/* Keep native focus/automation scrolling immediate; deliberate stage navigation may animate explicitly. */
+html:has(.landing) { scroll-behavior: auto; }
 
   @keyframes landing-reveal-fade { from { opacity: .86; } to { opacity: 1; } }
   @keyframes landing-reveal-rise {
@@ -1008,7 +1009,10 @@ html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
 .landing .landing-hero-copy > p, .landing .landing-section-head p { font-weight: 570; }
 .landing .landing-section-head h2 { letter-spacing: -.035em; }
 .landing .landing-section { scroll-margin-top: 96px; }
-.landing .lab-frame { overflow: hidden; }
+.landing .lab-frame { overflow: visible; }
+.landing .lab-frame :is(button,select,input) { scroll-margin-block: 140px 24px; }
+.landing .lab-frame .lab-toolbar { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.landing .workflow-sandbox { border-end-start-radius: inherit; border-end-end-radius: inherit; }
 .lab-toolbar { padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--panel-edge); background: var(--site-inset); }
 .lab-toolbar strong { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 750; color: var(--lp-heading); }
 .lab-toolbar strong svg { color: var(--lp-accent); }

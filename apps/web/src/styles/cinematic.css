@@ -176,7 +176,7 @@
 .journey-controls button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:48px; }
 .journey-controls button span { font-size:10px; opacity:.85; }
 .journey-controls button strong { font-size:13px; font-weight:700; }
-.landing .journey-chapter { border-width:0 0 1px; border-radius:0; background:transparent; padding:20px 18px; box-shadow:none; }
+.landing .journey-chapter { border-width:0 0 1px 3px; border-left-color:transparent; border-radius:0; background:transparent; padding:20px 18px; box-shadow:none; }
 .landing .journey-chapter[data-active="true"] { background:var(--site-inset); border-left:3px solid var(--lp-accent); border-radius:0 8px 8px 0; }
 .landing .journey-chapter h3 { font-size:23px; }
 .landing .journey-chapter p { font-size:15px; }

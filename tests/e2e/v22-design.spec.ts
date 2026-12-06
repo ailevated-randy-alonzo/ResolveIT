@@ -342,12 +342,16 @@ test("v2.2 guided workflow sandbox respects assignment and role transitions", as
   await page.locator("#simulation").getByRole("button",{name:"Simulate submission"}).click();
   const workflow=page.getByRole("region",{name:"Guided workflow simulator"});
   await expect(workflow.getByRole("button",{name:"Start work"})).toHaveCount(0);
-  await workflow.getByRole("button",{name:"Assign technician"}).click();
+  await workflow.getByRole("button",{name:"Assign technician",exact:true}).click();
+  await expect(workflow.locator(".workflow-ticket")).toContainText("Demo technician");
   await workflow.getByRole("button",{name:"Technician",exact:true}).click();
-  await workflow.getByRole("button",{name:"Start work"}).click();
+  await expect(workflow.getByRole("button",{name:"Technician",exact:true})).toHaveAttribute("aria-pressed","true");
+  await workflow.getByRole("button",{name:"Start work",exact:true}).click();
   await expect(workflow.locator(".workflow-status")).toHaveText("In progress");
   await workflow.getByRole("button",{name:"Mark pending"}).click();
+  await expect(workflow.locator(".workflow-status")).toHaveText("Pending");
   await workflow.getByRole("button",{name:"Mark resolved"}).click();
+  await expect(workflow.locator(".workflow-status")).toHaveText("Resolved");
   await workflow.getByRole("button",{name:"Requester",exact:true}).click();
   await workflow.getByRole("button",{name:"Close ticket"}).click();
   await expect(workflow.locator(".workflow-status")).toHaveText("Closed");
@@ -421,7 +425,11 @@ test("cinematic journey follows native scroll and remains manually operable", as
   const journey=page.locator("#how-it-works");
   await expect(journey).toHaveAttribute("data-scroll-driven","true");
   const stages=journey.getByRole("group",{name:"Resolution story stages"});
-  await journey.locator('[data-journey-chapter="2"]').evaluate(el=>el.scrollIntoView({block:"center"}));
+  await journey.locator('[data-journey-chapter="2"]').evaluate(el=>{
+    const header=document.querySelector(".landing-header")?.getBoundingClientRect().bottom ?? 0;
+    const box=el.getBoundingClientRect();
+    window.scrollTo({top:window.scrollY+box.top+box.height/2-(header+(innerHeight-header)*.5),behavior:"instant"});
+  });
   await expect(stages.getByRole("button",{name:"Restore service"})).toHaveAttribute("aria-pressed","true");
   await expect(journey.locator(".journey-record")).toContainText("Resolution recorded");
   await expect(journey.locator(".journey-visual")).toHaveCSS("position","sticky");
@@ -469,9 +477,11 @@ test("precision: simulator remains fully visible through focused control replace
     };
     sample();
   });
-  await workflow.getByRole("button",{name:"Assign technician"}).click();
+  await workflow.getByRole("button",{name:"Assign technician",exact:true}).click();
+  await expect(workflow.locator(".workflow-ticket")).toContainText("Demo technician");
   await workflow.getByRole("button",{name:"Technician",exact:true}).click();
-  await workflow.getByRole("button",{name:"Start work"}).click();
+  await expect(workflow.getByRole("button",{name:"Technician",exact:true})).toHaveAttribute("aria-pressed","true");
+  await workflow.getByRole("button",{name:"Start work",exact:true}).click();
   await workflow.getByRole("button",{name:"Mark resolved"}).click();
   await workflow.getByRole("button",{name:"Requester",exact:true}).click();
   await workflow.getByRole("button",{name:"Close ticket"}).click();
@@ -623,8 +633,10 @@ test("complete workspace: guided request and live knowledge preview do not save 
   await expect(page.getByRole("heading",{name:"Service overview"})).toBeVisible();
   await page.goto("/app/tickets/new");
   await expect(page.getByRole("complementary",{name:"Ticket submission guidance"})).toBeVisible();
-  await page.getByLabel("Impact",{exact:true}).selectOption("HIGH");
-  await page.getByLabel("Urgency",{exact:true}).selectOption("HIGH");
+  await page.getByRole("combobox",{name:"Impact",exact:true}).selectOption("HIGH");
+  await expect(page.getByRole("combobox",{name:"Impact",exact:true})).toHaveValue("HIGH");
+  await page.getByRole("combobox",{name:"Urgency",exact:true}).selectOption("HIGH");
+  await expect(page.getByRole("combobox",{name:"Urgency",exact:true})).toHaveValue("HIGH");
   await expect(page.locator(".priority-preview")).toContainText("P1 Critical");
   await page.goto("/app/knowledge/new");
   await page.getByLabel("Article body").fill("## Symptoms\nSample issue\n## Troubleshooting steps\n1. Check the connection");
