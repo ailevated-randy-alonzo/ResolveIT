@@ -1,0 +1,57 @@
+import { test, expect } from "@playwright/test";
+
+test("v2.2 public navigation and theme remain usable on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const navigation = page.getByRole("navigation", { name: "Product navigation" });
+  await expect(navigation.getByRole("link", { name: "Capabilities" })).toBeVisible();
+  await navigation.getByRole("link", { name: "Capabilities" }).click();
+  await expect(page).toHaveURL(/#features$/);
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.locator(".landing-header").getByRole("link", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+});
+
+test("v2.2 workspace keeps analytical panels and ticket queue usable in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("admin@resolveit.example");
+  await page.getByLabel("Password", { exact: true }).fill(process.env.DEMO_PASSWORD!);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Service overview" })).toBeVisible();
+  await expect(page.locator(".console-charts > .panel")).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Priority breakdown" })).toBeVisible();
+  const panels = await page.locator(".console-charts > .panel").evaluateAll((nodes) =>
+    nodes.map((node) => { const rect = node.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom }; }),
+  );
+  expect(Math.max(...panels.map((p) => p.top)) - Math.min(...panels.map((p) => p.top))).toBeLessThan(3);
+  const recent = await page.locator(".console-recent").boundingBox();
+  expect(recent).not.toBeNull();
+  expect(recent!.y).toBeGreaterThanOrEqual(Math.max(...panels.map((p) => p.bottom)) - 1);
+  for (const theme of ["light", "dark"]) {
+    await page.getByRole("button", { name: "Switch to " + theme + " theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    for (const width of [390, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect(page.getByRole("heading", { name: "Ticket activity" })).toBeVisible();
+    }
+  }
+  await page.getByRole("link", { name: "All tickets", exact: true }).click();
+  await expect(page.getByRole("table", { name: "Support tickets" })).toBeVisible();
+  await page.locator("a.subject").first().click();
+  await expect(page.getByRole("region", { name: "Incident summary" })).toBeVisible();
+  const notes = page.getByRole("button", { name: "Internal notes" });
+  await notes.click();
+  await expect(notes).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Internal notes are visible to authorized support staff only.", { exact: true })).toBeVisible();
+});

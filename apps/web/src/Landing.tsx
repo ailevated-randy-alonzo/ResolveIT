@@ -111,7 +111,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
             <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#features">Explore the platform<ArrowUpRight aria-hidden="true" /></a></div>
           </div>
           <ProductPreview />
-          <div className="landing-trust" aria-label="Platform capabilities"><span><Ticket aria-hidden="true" /> End-to-end ticket management</span><span><LayoutDashboard aria-hidden="true" /> Operational visibility</span><span><ShieldCheck aria-hidden="true" /> Role-based access</span></div>
+          <div className="landing-trust" role="group" aria-label="Platform capabilities"><span><Ticket aria-hidden="true" /> End-to-end ticket management</span><span><LayoutDashboard aria-hidden="true" /> Operational visibility</span><span><ShieldCheck aria-hidden="true" /> Role-based access</span></div>
         </section>
         <section id="features" className="landing-section landing-wrap">
           <div className="landing-section-head"><span className="landing-kicker">01 / THE PLATFORM</span><h2>Everything your service desk needs.<br/>Nothing in its way.</h2><p>Purpose-built tools for the everyday work of IT support.</p></div>
