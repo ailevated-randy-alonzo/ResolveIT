@@ -546,6 +546,7 @@ export function ArticleEditor() {
             Article body
             <textarea
               name="body"
+              aria-label="Article body"
               rows={12}
               minLength={20}
               maxLength={20000}

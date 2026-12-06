@@ -486,6 +486,7 @@ function TicketForm({
           Impact
           <select
             name="impact"
+            aria-label="Impact"
             value={impact}
             onChange={(e) => {
               setImpact(e.target.value as Level);
@@ -501,6 +502,7 @@ function TicketForm({
           Urgency
           <select
             name="urgency"
+            aria-label="Urgency"
             value={urgency}
             onChange={(e) => {
               setUrgency(e.target.value as Level);
