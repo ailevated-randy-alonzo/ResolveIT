@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { useScrollReveal } from "./useScrollReveal";
+import { useScrollProgress } from "./useScrollProgress";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CheckCheck, ClipboardList,
   Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity, ArrowDown,
@@ -94,13 +95,14 @@ function CapabilityVisual({ index }: { index: number }) {
 export default function Landing({ signedIn }: { signedIn: boolean }) {
   const content = useRef<HTMLElement>(null);
   useScrollReveal(content);
+  const progress = useScrollProgress();
   const destination = signedIn ? "/app/dashboard" : "/login";
   const action = signedIn ? "Open workspace" : "Sign in";
   return (
     <div className="landing">
       <a className="skip" href="#landing-main">Skip to content</a>
       <header className="landing-header">
-        <div className="landing-scroll-progress" aria-hidden="true" />
+        <div className="landing-scroll-track" aria-hidden="true"><div ref={progress} className="landing-scroll-progress" /></div>
         <div className="landing-wrap landing-nav">
           <Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link>
           <nav aria-label="Product navigation" className="landing-links"><a href="#product">Product</a><a href="#features">Capabilities</a><a href="#teams">For your team</a></nav>

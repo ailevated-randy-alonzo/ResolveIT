@@ -307,14 +307,24 @@ main#content h2 { font-weight: 640; }
 .landing #product, .landing #product-preview, .landing #features, .landing #teams {
   scroll-margin-top: 94px;
 }
-.landing-scroll-progress {
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: var(--lp-accent);
-  transform: scaleX(0);
-  transform-origin: left;
+.landing-scroll-track {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 4px;
+  z-index: 50;
+  background: var(--site-line);
   pointer-events: none;
+}
+.landing-scroll-progress {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  transform: scaleX(0);
+  transform-origin: left center;
+  border-radius: 0 2px 2px 0;
+}
+:root[data-theme="dark"] .landing-scroll-progress {
+  background: linear-gradient(90deg, #2563eb, #93c5fd);
 }
 .landing-scroll-cue {
   display: inline-flex;
@@ -351,13 +361,6 @@ main#content h2 { font-weight: 640; }
    outer boxes never move: only their contents animate. */
 @media (prefers-reduced-motion: no-preference) {
   html:has(.landing) { scroll-behavior: smooth; }
-  @supports (animation-timeline: scroll()) {
-    .landing-scroll-progress {
-      animation: lp-reading-progress linear both;
-      animation-timeline: scroll(root block);
-    }
-    @keyframes lp-reading-progress { to { transform: scaleX(1); } }
-  }
   @keyframes landing-reveal-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes landing-reveal-rise {
     from { transform: translateY(var(--reveal-distance, 38px)); }

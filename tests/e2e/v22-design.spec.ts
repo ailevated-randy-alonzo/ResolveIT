@@ -102,3 +102,32 @@ test("v2.2 premium landing animates the hero and product visualization", async (
   await expect(preview).not.toHaveAttribute("data-reveal-state", /.+/);
   await expect(preview).toHaveCSS("opacity", "1");
 });
+
+test("v2.2 top reading progress tracks scrolling in both directions and themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const bar = page.locator(".landing-scroll-progress");
+  const track = page.locator(".landing-scroll-track");
+  await expect(track).toHaveCSS("position", "fixed");
+  await expect(track).toHaveCSS("top", "0px");
+  await expect(track).toHaveCSS("height", "4px");
+  const ratio = () => bar.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a);
+  const scrollToRatio = (fraction: number) => page.evaluate((value) => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const scroller = document.scrollingElement ?? document.documentElement;
+    window.scrollTo(0, (scroller.scrollHeight - scroller.clientHeight) * value);
+  }, fraction);
+  for (const theme of ["dark", "light"]) {
+    if (theme === "light") {
+      await page.getByRole("button", { name: "Switch to light theme" }).click();
+    }
+    for (const value of [0, 0.25, 0.6, 1, 0.4, 0]) {
+      await scrollToRatio(value);
+      await expect.poll(async () => Math.abs((await ratio()) - value)).toBeLessThan(0.015);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await scrollToRatio(0.5);
+  await expect.poll(async () => Math.abs((await ratio()) - 0.5)).toBeLessThan(0.015);
+});
