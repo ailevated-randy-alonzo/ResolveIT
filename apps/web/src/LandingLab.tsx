@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowUpRight, BookOpen, Cloud, Github, Linkedin, RotateCcw, Search, Ticket, ChevronDown, CheckCircle2 } from "lucide-react";
-import { levels, priority, priorityNames, type Level } from "../../../packages/shared/src/domain";
+import { levels, priority, priorityNames, transitions, statusNames, type Level, type Status, type Actor, type TicketAccess } from "../../../packages/shared/src/domain";
 
 const examples = [
   { name: "VPN interruption", subject: "VPN disconnects during work", impact: "MEDIUM", urgency: "HIGH", context: "A team cannot reliably access internal resources." },
@@ -41,6 +41,45 @@ export function PriorityLab() {
           <div className="lab-result" role="status">{submitted ? <><CheckCircle2 size={20} aria-hidden="true"/><div><strong>Simulated ticket created</strong><p>{sample.subject} · {result} {priorityNames[result]} · Open. No real ticket was created.</p></div></> : <><Ticket size={20} aria-hidden="true"/><div><strong>Ready to simulate</strong><p>Adjust impact and urgency, then simulate submission to see the result.</p></div></>}</div>
         </div>
       </div>
+      {submitted && <WorkflowSandbox subject={sample.subject} key={scenario + ":" + impact + ":" + urgency} />}
+    </div>
+  </section>;
+}
+
+const demoActors: Actor[] = [
+  { id: "demo-requester", role: "REQUESTER" },
+  { id: "demo-technician", role: "TECHNICIAN" },
+  { id: "demo-admin", role: "ADMIN" },
+];
+const actorLabels = ["Requester", "Technician", "Administrator"];
+const initialAccess: TicketAccess = { requesterId: "demo-requester", assigneeId: null, status: "OPEN", archivedAt: null };
+
+function WorkflowSandbox({ subject }: { subject: string }) {
+  const [actorIndex, setActorIndex] = useState(2);
+  const [ticket, setTicket] = useState<TicketAccess>(initialAccess);
+  const [events, setEvents] = useState(["Requester submitted the example ticket"]);
+  const actor = demoActors[actorIndex];
+  const allowed = transitions(actor, ticket);
+  const canAssign = actor.role === "ADMIN" && ticket.status === "OPEN" && !ticket.assigneeId;
+  function assign() {
+    if (!canAssign) return;
+    setTicket(current => ({ ...current, assigneeId: demoActors[1].id }));
+    setEvents(current => [...current, "Administrator assigned the technician"]);
+  }
+  function advance(next: Status) {
+    if (!allowed.includes(next)) return;
+    setTicket(current => ({ ...current, status: next }));
+    setEvents(current => [...current, actorLabels[actorIndex] + " changed status to " + statusNames[next]]);
+  }
+  return <section className="workflow-sandbox" aria-label="Guided workflow simulator">
+    <div className="workflow-head"><div><span className="landing-kicker">NEXT / WORKFLOW SANDBOX</span><h3>Take the ticket through resolution.</h3><p>Switch roles to discover which actions are permitted by ResolveIT's existing workflow rules.</p></div><button type="button" onClick={()=>{setTicket(initialAccess);setActorIndex(2);setEvents(["Requester submitted the example ticket"]);}}><RotateCcw size={15} aria-hidden="true"/> Restart workflow</button></div>
+    <div className="workflow-grid">
+      <div className="workflow-controls">
+        <fieldset><legend>Act as</legend><div className="workflow-roles">{actorLabels.map((label,index)=><button type="button" key={label} aria-pressed={actorIndex===index} onClick={()=>setActorIndex(index)}>{label}</button>)}</div></fieldset>
+        <div className="workflow-ticket"><strong>{subject}</strong><div><span>Current status</span><strong role="status" className="workflow-status">{statusNames[ticket.status]}</strong></div><div><span>Assignee</span><strong>{ticket.assigneeId ? "Demo technician" : "Unassigned"}</strong></div></div>
+        <div className="workflow-actions">{canAssign && <button type="button" className="primary" onClick={assign}>Assign technician</button>}{allowed.map(next=><button type="button" key={next} className={next==="IN_PROGRESS"||next==="RESOLVED"||next==="CLOSED"?"primary":""} onClick={()=>advance(next)}>{next==="IN_PROGRESS"?"Start work":next==="PENDING"?"Mark pending":next==="RESOLVED"?"Mark resolved":"Close ticket"}</button>)}{!canAssign && !allowed.length && <p>{ticket.status==="CLOSED"?"This ticket is closed. Restart to explore another path.":!ticket.assigneeId?"Assign the ticket as administrator before starting work.":"No status transitions are permitted for this role at this stage. Try switching roles."}</p>}</div>
+      </div>
+      <div className="workflow-history"><h4>Activity history</h4><ol aria-live="polite">{events.map((event,index)=><li key={index}><span>{String(index+1).padStart(2,"0")}</span><div>{event}</div></li>)}</ol><p>Illustrative activity only. No API requests or database writes.</p></div>
     </div>
   </section>;
 }

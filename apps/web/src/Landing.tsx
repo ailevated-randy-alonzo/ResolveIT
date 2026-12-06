@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useScrollReveal } from "./useScrollReveal";
 import { useScrollProgress } from "./useScrollProgress";
+import { useLandingNavigation } from "./useLandingNavigation";
 import LandingParticles, { type ParticleMotion } from "./LandingParticles";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CheckCheck, ClipboardList,
@@ -212,6 +213,7 @@ function IncidentStory() {
 export default function Landing({ signedIn, role }: { signedIn: boolean; role?: User["role"] }) {
   const content = useRef<HTMLElement>(null);
   const progress = useScrollProgress();
+  const activeSection = useLandingNavigation(content);
   const [particleMotion, setParticleMotion] = useState<ParticleMotion>(() => {
     try {
       const value = localStorage.getItem("resolveit.particle-motion");
@@ -240,7 +242,9 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
         <div className="landing-scroll-track" aria-hidden="true"><div ref={progress} className="landing-scroll-progress" /></div>
         <div className="landing-wrap landing-nav">
           <Link className="landing-brand" to="/" aria-label="ResolveIT home"><Brand /></Link>
-          <nav aria-label="Product navigation" className="landing-links"><a href="#product-preview">Product</a><a href="#features">Capabilities</a><a href="#teams">For your team</a><a href="#how-it-works" className="landing-nav-extra">How it works</a><a href="#simulation" className="landing-nav-extra">Try demo</a><a href="#faq">FAQ</a></nav>
+          <nav aria-label="Product navigation" className="landing-links">{[
+            ["product-preview", "Product"], ["features", "Capabilities"], ["how-it-works", "How it works"], ["simulation", "Try demo"], ["teams", "For your team"], ["faq", "FAQ"],
+          ].map(([id,label]) => <a key={id} href={"#" + id} aria-current={activeSection === id ? "location" : undefined}>{label}</a>)}</nav>
           <div className="landing-actions"><ThemeToggle /><Link className="landing-signin" to={destination}>{action}<ArrowUpRight aria-hidden="true" /></Link>{!signedIn && <Link className="button primary landing-start" to="/register">Get started<ArrowRight aria-hidden="true" /></Link>}</div>
         </div>
       </header>
@@ -251,7 +255,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
               <span className="landing-hero-badge"><span className="lp-live-dot" /> IT SERVICE DESK</span>
               <h1><span>IT support.</span><em>Made simple.</em></h1>
               <p>Submit requests, resolve incidents and find answers — all in one reliable IT service desk.</p>
-              <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#product-preview">Explore the product<ArrowDown aria-hidden="true" /></a></div>
+              <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#simulation">Try the demo<ArrowDown aria-hidden="true" /></a></div>
               <nav className="landing-quick-actions" aria-label="Quick workspace actions"><Link to={signedIn ? "/app/tickets/new" : "/register"}><Ticket aria-hidden="true"/>{signedIn ? "Submit a request" : "Create account"} <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/tickets" : "/login"}><Ticket aria-hidden="true"/> Track requests <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/knowledge" : "/login"}><BookOpen aria-hidden="true"/> Find answers <ArrowUpRight aria-hidden="true"/></Link></nav>
               <div className="landing-hero-tools">
                 <button className="landing-motion-toggle" type="button" aria-pressed={particleMotion === "on"} onClick={() => changeParticleMotion(particleMotion === "on" ? "system" : "on")}><Sparkles size={15} aria-hidden="true" />{particleMotion === "on" ? "Effects enabled" : "Enable interactive effects"}</button>
@@ -259,7 +263,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
             </div>
             <IncidentStory />
           </div>
-          <div className="landing-trust" data-scroll-reveal="" role="group" aria-label="Platform capabilities"><span><Ticket aria-hidden="true" /> End-to-end ticket management</span><span><LayoutDashboard aria-hidden="true" /> Operational visibility</span><span><ShieldCheck aria-hidden="true" /> Role-based access</span></div>
+          <nav className="landing-trust" aria-label="Explore ResolveIT capabilities"><a href="#features"><Ticket aria-hidden="true" /> End-to-end ticket management <ArrowUpRight aria-hidden="true"/></a><a href="#product-preview"><LayoutDashboard aria-hidden="true" /> Operational visibility <ArrowUpRight aria-hidden="true"/></a><a href="#teams"><ShieldCheck aria-hidden="true" /> Role-based access <ArrowUpRight aria-hidden="true"/></a></nav>
         </section>
         <section className="landing-wrap landing-section signature-product">
           <div className="signature-section-intro">

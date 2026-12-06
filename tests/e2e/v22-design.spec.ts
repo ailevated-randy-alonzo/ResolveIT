@@ -332,3 +332,33 @@ test("v2.2 explicit effects opt-in enables scroll reveal even when system motion
   await expect(page.locator(".landing")).toHaveAttribute("data-reveal-motion","off");
   await expect(lab).toHaveCSS("opacity","1");
 });
+
+test("v2.2 guided workflow sandbox respects assignment and role transitions", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await page.locator("#simulation").getByRole("button",{name:"Simulate submission"}).click();
+  const workflow=page.getByRole("region",{name:"Guided workflow simulator"});
+  await expect(workflow.getByRole("button",{name:"Start work"})).toHaveCount(0);
+  await workflow.getByRole("button",{name:"Assign technician"}).click();
+  await workflow.getByRole("button",{name:"Technician",exact:true}).click();
+  await workflow.getByRole("button",{name:"Start work"}).click();
+  await expect(workflow.locator(".workflow-status")).toHaveText("In progress");
+  await workflow.getByRole("button",{name:"Mark pending"}).click();
+  await workflow.getByRole("button",{name:"Mark resolved"}).click();
+  await workflow.getByRole("button",{name:"Requester",exact:true}).click();
+  await workflow.getByRole("button",{name:"Close ticket"}).click();
+  await expect(workflow.locator(".workflow-status")).toHaveText("Closed");
+  await expect(workflow.getByRole("button",{name:"Start work"})).toHaveCount(0);
+  await workflow.getByRole("button",{name:"Restart workflow"}).click();
+  await expect(workflow.locator(".workflow-status")).toHaveText("Open");
+});
+test("v2.2 public navigation indicates current section", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  const nav=page.getByRole("navigation",{name:"Product navigation"});
+  await nav.getByRole("link",{name:"Try demo",exact:true}).click();
+  await expect(nav.getByRole("link",{name:"Try demo",exact:true})).toHaveAttribute("aria-current","location");
+  await nav.getByRole("link",{name:"FAQ",exact:true}).click();
+  await expect(nav.getByRole("link",{name:"FAQ",exact:true})).toHaveAttribute("aria-current","location");
+});
