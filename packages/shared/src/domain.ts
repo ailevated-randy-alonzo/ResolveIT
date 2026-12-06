@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { levels } from "./workflow";
-export * from "./workflow";
+import { levels } from "./workflow.js";
+export * from "./workflow.js";
 
 export const textField = (min: number, max: number) =>
   z.string().trim().min(min).max(max);
