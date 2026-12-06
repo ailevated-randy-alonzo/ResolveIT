@@ -19,7 +19,8 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
     const context = canvas?.getContext("2d");
     if (!canvas || !context || !follower) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const animate = () => mode === "on" || (mode === "system" && !motion.matches);
+    const narrow = window.matchMedia("(max-width: 767px)");
+    const animate = () => mode === "on" || (mode === "system" && !motion.matches && !narrow.matches);
     const pointer = { x: 0, y: 0, followX: 0, followY: 0, active: false, influence: 0 };
     let width = 1, height = 1, frame = 0, previous = 0, clock = 0;
     const particles: Particle[] = [];
@@ -29,7 +30,7 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
       const oldWidth = width, oldHeight = height;
       width = Math.max(1, canvas.clientWidth);
       height = Math.max(1, canvas.clientHeight);
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, narrow.matches ? 1 : 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
@@ -123,7 +124,12 @@ export default function LandingParticles({ mode }: { mode: ParticleMotion }) {
     const draw = (time: number) => {
       frame = 0;
       if (!animate() || document.hidden) return;
-      const dt = previous ? Math.min(0.04, (time - previous) / 1000) : 1 / 60;
+      // Explicit mobile opt-in renders at at most 30 fps; desktop stays fluid.
+      if (narrow.matches && previous && time - previous < 32) {
+        frame = window.requestAnimationFrame(draw);
+        return;
+      }
+      const dt = previous ? Math.min(0.06, (time - previous) / 1000) : 1 / 60;
       previous = time;
       render(dt);
       frame = window.requestAnimationFrame(draw);

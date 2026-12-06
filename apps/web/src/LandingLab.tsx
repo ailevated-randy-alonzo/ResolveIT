@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, Cloud, Github, Linkedin, RotateCcw, Search, Ticket, ChevronDown, CheckCircle2, Copy } from "lucide-react";
-import { levels, priority, priorityNames, transitions, statusNames, type Level, type Status, type Actor, type TicketAccess } from "../../../packages/shared/src/domain";
+import { levels, priority, priorityNames, transitions, statusNames, type Level, type Status, type Actor, type TicketAccess } from "../../../packages/shared/src/workflow";
 
 const examples = [
   { name: "VPN interruption", subject: "VPN disconnects during work", impact: "MEDIUM", urgency: "HIGH", context: "A team cannot reliably access internal resources." },

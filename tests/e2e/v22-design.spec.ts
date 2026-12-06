@@ -667,3 +667,23 @@ test("authentication offers requester context and return link",async({page})=>{
   await page.getByRole("link",{name:"Back to ResolveIT",exact:true}).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+
+test("mobile performance: default effects are static and explicit opt-in remains available", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/");
+  const landing=page.locator(".landing");
+  const canvas=page.locator(".landing-particles");
+  await expect(landing).toHaveAttribute("data-reveal-motion","off");
+  await expect(canvas).toHaveAttribute("data-motion","off");
+  await expect(page.getByRole("heading",{name:"IT support. Made simple."})).toBeVisible();
+  await page.getByRole("button",{name:"Enable interactive effects"}).click();
+  await expect(landing).toHaveAttribute("data-reveal-motion","on");
+  await expect(canvas).toHaveAttribute("data-motion","on");
+  await page.getByLabel("Interactive effects").selectOption("system");
+  await expect(canvas).toHaveAttribute("data-motion","off");
+  await page.setViewportSize({width:1440,height:900});
+  await expect(canvas).toHaveAttribute("data-motion","on");
+  await expect(landing).toHaveAttribute("data-reveal-motion","on");
+});

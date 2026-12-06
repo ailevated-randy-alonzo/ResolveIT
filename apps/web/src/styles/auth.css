@@ -142,3 +142,19 @@ h1, h2, h3 { text-wrap: balance; }
 .auth-access-note svg { color:var(--primary); flex:none; }
 .auth-return { display:flex; align-items:center; justify-content:center; gap:7px; color:var(--secondary); font-size:13px; font-weight:650; min-height:40px; margin-top:6px; }
 .auth-return:hover { color:var(--primary); }
+
+@media (min-width: 1024px) and (max-height: 900px) {
+  .auth-art { padding-block: 30px; }
+  .auth .art-content { padding-block: 24px; }
+  .auth .art-content h2 { font-size: clamp(44px, 5vw, 74px); }
+  .auth-kicker { margin-bottom: 18px; }
+  .auth .art-content p { margin-top: 16px; }
+  .auth-flow { margin-top: 28px; }
+  .auth-form { padding-block: 24px; }
+  .auth-inner { padding-block: 30px; }
+  .auth-header { margin-bottom: 16px; }
+  .auth-inner > p { margin-bottom: 22px; }
+  .auth-inner form { gap: 16px; }
+  .auth-inner .switch-auth { padding-top: 18px; margin-top: 20px; }
+}
+

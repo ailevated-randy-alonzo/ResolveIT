@@ -22,7 +22,7 @@ import {
   type Priority,
   type Status,
   type Level,
-} from "../../../packages/shared/src/domain";
+} from "../../../packages/shared/src/workflow";
 
 export type User = {
   id: string;

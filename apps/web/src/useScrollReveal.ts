@@ -11,7 +11,8 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>, mode: Parti
     const elements = Array.from(main.querySelectorAll<HTMLElement>("[data-scroll-reveal]"));
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
-    const enabled = () => mode === "on" || (mode === "system" && !motion.matches);
+    const narrow = window.matchMedia("(max-width: 767px)");
+    const enabled = () => mode === "on" || (mode === "system" && !motion.matches && !narrow.matches);
     const measure = (initial = false) => {
       const top = landing.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
       const bottom = window.innerHeight;
@@ -52,6 +53,7 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>, mode: Parti
     main.addEventListener("focusin", settle);
     main.addEventListener("pointerdown", settle, { capture: true, passive: true });
     motion.addEventListener("change", configure);
+    narrow.addEventListener("change", configure);
     const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : undefined;
     resize?.observe(main);
     return () => {
@@ -62,6 +64,7 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>, mode: Parti
       main.removeEventListener("focusin", settle);
       main.removeEventListener("pointerdown", settle, true);
       motion.removeEventListener("change", configure);
+      narrow.removeEventListener("change", configure);
       delete landing.dataset.revealMotion;
       for (const element of elements) delete element.dataset.revealState;
     };

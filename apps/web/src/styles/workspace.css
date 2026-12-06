@@ -268,20 +268,6 @@
   .shell .filters select { flex: 0 1 auto; }
   .shell .incident-summary > div { padding: 12px 15px; }
 }
-@media (min-width: 1024px) and (max-height: 900px) {
-  .auth-art { padding-block: 30px; }
-  .auth .art-content { padding-block: 24px; }
-  .auth .art-content h2 { font-size: clamp(44px, 5vw, 74px); }
-  .auth-kicker { margin-bottom: 18px; }
-  .auth .art-content p { margin-top: 16px; }
-  .auth-flow { margin-top: 28px; }
-  .auth-form { padding-block: 24px; }
-  .auth-inner { padding-block: 30px; }
-  .auth-header { margin-bottom: 16px; }
-  .auth-inner > p { margin-bottom: 22px; }
-  .auth-inner form { gap: 16px; }
-  .auth-inner .switch-auth { padding-top: 18px; margin-top: 20px; }
-}
 @media (max-width: 767px) {
   .shell .filters .search { flex-basis: 100%; }
   .shell .filters select, .shell .filters button:not(.search-clear) { min-height: 44px; }
