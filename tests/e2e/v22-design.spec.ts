@@ -131,3 +131,49 @@ test("v2.2 top reading progress tracks scrolling in both directions and themes",
   await scrollToRatio(0.5);
   await expect.poll(async () => Math.abs((await ratio()) - 0.5)).toBeLessThan(0.015);
 });
+
+test("v2.2 ambient particles render without capturing controls and respect reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const canvas = page.locator("canvas.landing-particles");
+  await expect(canvas).toHaveCSS("pointer-events", "none");
+  await expect(canvas).toHaveAttribute("aria-hidden", "true");
+  await expect.poll(() => canvas.evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const ctx = c.getContext("2d");
+    if (!ctx || c.width < 300 || c.height < 300) return false;
+    const data = ctx.getImageData(0, 0, c.width, c.height).data;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 20) return true;
+    return false;
+  })).toBe(true);
+  await page.mouse.move(300, 250);
+  await expect.poll(() => canvas.evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const ctx = c.getContext("2d");
+    if (!ctx) return 0;
+    return ctx.getImageData(Math.floor(300 * c.width / c.clientWidth),
+      Math.floor(250 * c.height / c.clientHeight), 1, 1).data[3];
+  })).toBeGreaterThan(5);
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(canvas).toBeHidden();
+});
+
+test("v2.2 smooth progress settles accurately after scrolling", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const bar = page.locator(".landing-scroll-progress");
+  for (const fraction of [0.65, 0.2, 1, 0]) {
+    await page.evaluate((target) => {
+      document.documentElement.style.scrollBehavior = "auto";
+      const scroller = document.scrollingElement ?? document.documentElement;
+      window.scrollTo(0, target * (scroller.scrollHeight - scroller.clientHeight));
+    }, fraction);
+    await expect.poll(async () => Math.abs(
+      await bar.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a) - fraction,
+    )).toBeLessThan(0.015);
+  }
+});

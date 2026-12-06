@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { useScrollReveal } from "./useScrollReveal";
 import { useScrollProgress } from "./useScrollProgress";
+import LandingParticles from "./LandingParticles";
 import {
   ArrowRight, ArrowUpRight, BookOpen, CheckCheck, ClipboardList,
   Headphones, LayoutDashboard, ShieldCheck, Ticket, Users, Activity, ArrowDown,
@@ -110,6 +111,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
         </div>
       </header>
       <main ref={content} id="landing-main" tabIndex={-1}>
+        <LandingParticles />
         <section className="landing-hero landing-wrap" id="product">
           <div className="landing-hero-copy" data-scroll-reveal="hero">
             <span className="landing-kicker"><span /> THE IT SERVICE OPERATIONS WORKSPACE</span>

@@ -1,41 +1,70 @@
 import { useLayoutEffect, useRef } from "react";
 
-/** A direct, frame-coalesced reading indicator, independent of CSS scroll
- * timelines and reduced-motion settings. No scroll-driven React renders.
- */
+/** Smooth the visual progress without smoothing or hijacking actual scrolling. */
 export function useScrollProgress() {
   const bar = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const element = bar.current;
     if (!element) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
-    const update = () => {
-      frame = 0;
+    let lastTime = 0;
+
+    const readProgress = () => {
       const scroller = document.scrollingElement ?? document.documentElement;
       const range = scroller.scrollHeight - scroller.clientHeight;
-      const ratio = range > 0
+      return range > 0
         ? Math.min(1, Math.max(0, scroller.scrollTop / range))
         : 0;
-      element.style.transform = `scaleX(${ratio})`;
+    };
+    let displayed = readProgress();
+    let target = displayed;
+    const paint = () => {
+      element.style.transform = `scaleX(${displayed})`;
+    };
+    const tick = (time: number) => {
+      frame = 0;
+      const elapsed = lastTime ? Math.min(64, time - lastTime) : 16.7;
+      lastTime = time;
+      displayed += (target - displayed) * (1 - Math.exp(-elapsed / 58));
+      if (motion.matches || Math.abs(target - displayed) < 0.0005) {
+        displayed = target;
+        lastTime = 0;
+      } else {
+        frame = window.requestAnimationFrame(tick);
+      }
+      paint();
     };
     const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
+      target = readProgress();
+      if (motion.matches) {
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = 0;
+        lastTime = 0;
+        displayed = target;
+        paint();
+      } else if (!frame) {
+        lastTime = 0;
+        frame = window.requestAnimationFrame(tick);
+      }
     };
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("pageshow", schedule);
+    motion.addEventListener("change", schedule);
     const observer = typeof ResizeObserver !== "undefined"
       ? new ResizeObserver(schedule)
       : undefined;
     observer?.observe(document.body);
     observer?.observe(document.documentElement);
-    update();
+    paint();
 
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("pageshow", schedule);
+      motion.removeEventListener("change", schedule);
       observer?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
