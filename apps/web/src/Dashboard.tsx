@@ -197,7 +197,7 @@ export default function Dashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={d.activity}
-                margin={{ left: -24, right: 12, top: 10, bottom: 0 }}
+                margin={{ left: 0, right: 12, top: 12, bottom: 4 }}
               >
                 <CartesianGrid
                   vertical={false}
@@ -209,16 +209,19 @@ export default function Dashboard() {
                   tickFormatter={formatUtcDay}
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: "#64748b", fontSize: 12 }}
+                  tick={{ fill: "#475569", fontSize: 12 }}
                 />
                 <YAxis
+                  width={40}
+                  domain={[0, (dataMax: number) => Math.max(1, dataMax)]}
                   allowDecimals={false}
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: "#64748b", fontSize: 12 }}
+                  tick={{ fill: "#475569", fontSize: 12 }}
                 />
                 <Tooltip
-                  labelFormatter={(label) => formatUtcDay(String(label))}
+                  isAnimationActive={false}
+                  labelFormatter={(label) => formatUtcDay(String(label)) + " (UTC)"}
                   contentStyle={{
                     borderRadius: 8,
                     border: "1px solid #e2e8f0",
@@ -229,7 +232,7 @@ export default function Dashboard() {
                 <Area
                   dataKey="count"
                   name="Tickets created"
-                  type="monotone"
+                  type="linear"
                   stroke="#1d4ed8"
                   strokeWidth={2.25}
                   fill="#dbeafe"
@@ -241,6 +244,11 @@ export default function Dashboard() {
               </AreaChart>
             </ResponsiveContainer>
           </div>
+          {activityTotal === 0 && (
+            <p className="chart-empty">
+              No tickets were created during this period.
+            </p>
+          )}
           <details className="chart-data">
             <summary>View daily counts (accessible summary)</summary>
             <div className="chart-table">

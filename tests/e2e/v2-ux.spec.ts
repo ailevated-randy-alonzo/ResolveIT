@@ -176,3 +176,138 @@ test("v2.1 dashboard KPI cards navigate to grouped ticket filters", async ({
 
   await expect(page).toHaveURL(/status=OPEN$/);
 });
+
+test("v2.1 dashboard activity chart displays accurate daily counts", async ({
+  page,
+}) => {
+  const counts = [1, 2, 0, 4, 3, 2, 1];
+  const activity = counts.map((count, i) => ({
+    day: `2026-12-0${i + 1}`,
+    count,
+  }));
+
+  await page.route("**/api/v1/dashboard", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+
+    body.data.activity = activity;
+
+    await route.fulfill({ response, json: body });
+  });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, "admin");
+
+  await expect(
+    page.getByText("Tickets created per day (13 in period)", {
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  const chart = page.locator(".chart");
+
+  await expect(
+    chart.locator(".recharts-area-curve"),
+  ).toBeVisible();
+
+  const dots = chart.locator(".recharts-area-dot");
+
+  await expect(dots).toHaveCount(7);
+
+  const point = await dots.nth(3).boundingBox();
+  const surface = await chart.locator(".recharts-surface").boundingBox();
+
+  if (!point || !surface) {
+    throw new Error("Chart geometry is unavailable.");
+  }
+
+  await page.mouse.move(
+    point.x + point.width / 2,
+    surface.y + surface.height / 2,
+    { steps: 10 },
+  );
+
+  const tooltip = chart.locator(".recharts-tooltip-wrapper");
+
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText("Dec 4 (UTC)");
+  await expect(tooltip).toContainText("Tickets created");
+  await expect(tooltip).toContainText("4");
+
+  await page
+    .getByText("View daily counts (accessible summary)", {
+      exact: true,
+    })
+    .click();
+
+  const rows = page.locator(".chart-table > div");
+
+  await expect(rows).toHaveCount(7);
+
+  for (let i = 0; i < counts.length; i++) {
+    await expect(rows.nth(i)).toHaveText(
+      `Dec ${i + 1}: ${counts[i]}`,
+    );
+  }
+
+  await expect(page.locator(".chart-empty")).toHaveCount(0);
+});
+
+test("v2.1 dashboard handles zero activity on mobile", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/dashboard", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+
+    body.data.activity = Array.from({ length: 7 }, (_, i) => ({
+      day: `2026-12-0${i + 1}`,
+      count: 0,
+    }));
+
+    await route.fulfill({ response, json: body });
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, "admin");
+
+  await expect(
+    page.getByText("Tickets created per day (0 in period)", {
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByText("No tickets were created during this period.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  await expect(
+    page.locator(".chart .recharts-area-dot"),
+  ).toHaveCount(7);
+
+  await page
+    .getByText("View daily counts (accessible summary)", {
+      exact: true,
+    })
+    .click();
+
+  const rows = page.locator(".chart-table > div");
+
+  await expect(rows).toHaveCount(7);
+
+  for (let i = 0; i < 7; i++) {
+    await expect(rows.nth(i)).toHaveText(
+      `Dec ${i + 1}: 0`,
+    );
+  }
+
+  await expect.poll(
+    () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      ),
+    { timeout: 5000 },
+  ).toBeLessThanOrEqual(0);
+});
