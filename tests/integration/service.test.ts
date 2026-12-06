@@ -694,6 +694,140 @@ describe("PostgreSQL service desk", () => {
       }),
     ).toBe(1);
   });
+  it("Validates audit enrichment and administrator-only access", async () => {
+    await request(app).get(root + "/audit-logs").expect(401);
+    await owner.get("/audit-logs").expect(403);
+    await tech.get("/audit-logs").expect(403);
+
+    const id = await create();
+    const path = "/tickets/" + id;
+
+    const assigned = await admin.send("patch", path + "/assignment", {
+      assigneeId: techId,
+      version: await version(admin, id),
+    });
+
+    expect(assigned.status).toBe(200);
+
+    const ticket = (await admin.get(path).expect(200)).body.data;
+
+    const response = await admin
+      .get("/audit-logs?targetType=Ticket&q=Assignment&pageSize=100")
+      .expect(200);
+
+    const rows = response.body.data as {
+      targetId: string;
+      targetType: string;
+      targetLabel: string | null;
+      action: string;
+    }[];
+
+    const event = rows.find((row) => row.targetId === id);
+
+    expect(event).toBeDefined();
+    expect(event?.targetLabel).toBe(ticket.reference);
+    expect(event?.action).toBe("Assignment changed");
+    expect(rows.every((row) => row.targetType === "Ticket")).toBe(true);
+
+    const actor = (await admin.get("/auth/me").expect(200)).body.data;
+
+    const byActor = await admin
+      .get("/audit-logs?targetType=Ticket&pageSize=100&q=" +
+        encodeURIComponent(actor.name))
+      .expect(200);
+
+    expect(byActor.body.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          targetId: id,
+          targetLabel: ticket.reference,
+        }),
+      ]),
+    );
+
+    const empty = await admin
+      .get("/audit-logs?targetType=User&q=" +
+        encodeURIComponent("No matching event " + run))
+      .expect(200);
+
+    expect(empty.body.meta.total).toBe(0);
+
+    await admin.get("/audit-logs?targetType=INVALID").expect(422);
+  });
+
+  it("Filters active and inactive user accounts securely", async () => {
+    const name = "Account filter " + run;
+
+    const activeUser = await db.user.create({
+      data: {
+        name,
+        email: mail("filter-active"),
+        role: "REQUESTER",
+        passwordHash: "disabled-test-fixture",
+        isActive: true,
+      },
+    });
+
+    const inactiveUser = await db.user.create({
+      data: {
+        name,
+        email: mail("filter-inactive"),
+        role: "REQUESTER",
+        passwordHash: "disabled-test-fixture",
+        isActive: false,
+      },
+    });
+
+    const query = "/users?role=REQUESTER&q=" + encodeURIComponent(name);
+
+    const active = await admin.get(query + "&active=true").expect(200);
+    const inactive = await admin.get(query + "&active=false").expect(200);
+
+    expect(active.body.data).toHaveLength(1);
+    expect(active.body.data[0].id).toBe(activeUser.id);
+    expect(inactive.body.data).toHaveLength(1);
+    expect(inactive.body.data[0].id).toBe(inactiveUser.id);
+
+    expect(active.body.data[0]).not.toHaveProperty("passwordHash");
+    expect(inactive.body.data[0]).not.toHaveProperty("passwordHash");
+
+    await owner.get(query).expect(403);
+    await admin.get("/users?active=invalid").expect(422);
+  });
+
+  it("Filters category availability and protects inactive records", async () => {
+    const name = "Category filter " + run;
+
+    const active = await db.category.create({
+      data: { name: name + " active", isActive: true },
+    });
+
+    const inactive = await db.category.create({
+      data: { name: name + " inactive", isActive: false },
+    });
+
+    const query = "/categories?q=" + encodeURIComponent(name);
+
+    const available = await admin.get(query + "&active=true").expect(200);
+    const disabled = await admin.get(query + "&active=false").expect(200);
+    const all = await admin.get(query + "&inactive=true").expect(200);
+
+    expect(available.body.data).toHaveLength(1);
+    expect(available.body.data[0].id).toBe(active.id);
+    expect(disabled.body.data).toHaveLength(1);
+    expect(disabled.body.data[0].id).toBe(inactive.id);
+    expect(all.body.data).toHaveLength(2);
+
+    const publicCategories = await owner.get(query).expect(200);
+
+    expect(publicCategories.body.data).toHaveLength(1);
+    expect(publicCategories.body.data[0].id).toBe(active.id);
+
+    await owner.get(query + "&active=false").expect(403);
+    await tech.get(query + "&inactive=true").expect(403);
+    await admin.get("/categories?active=invalid").expect(422);
+  });
+
   it("Revokes stale sessions on password, role and account changes and guards administrator self-management", async () => {
     const second = client();
     await second.login(mail("stranger"));
