@@ -411,3 +411,26 @@ test("flagship product preview opens a sample incident from the dashboard and qu
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
+
+
+test("cinematic journey follows native scroll and remains manually operable", async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/");
+  const journey=page.locator("#how-it-works");
+  await expect(journey).toHaveAttribute("data-scroll-driven","true");
+  const stages=journey.getByRole("group",{name:"Resolution story stages"});
+  await journey.locator('[data-journey-chapter="2"]').evaluate(el=>el.scrollIntoView({block:"center"}));
+  await expect(stages.getByRole("button",{name:"Restore service"})).toHaveAttribute("aria-pressed","true");
+  await expect(journey.locator(".journey-record")).toContainText("Resolution recorded");
+  await expect(journey.locator(".journey-visual")).toHaveCSS("position","sticky");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await expect(journey).toHaveAttribute("data-scroll-driven","false");
+  await stages.getByRole("button",{name:"Confirm and close"}).click();
+  await expect(journey.locator(".journey-record")).toContainText("Closure confirmed");
+  await expect(journey.locator(".journey-visual")).not.toHaveCSS("position","sticky");
+  await page.setViewportSize({width:390,height:844});
+  await stages.getByRole("button",{name:"Report the issue"}).click();
+  await expect(journey.locator(".journey-record")).toContainText("Ticket submitted");
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

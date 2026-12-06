@@ -379,8 +379,8 @@ html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
     to { transform: scaleX(1); }
   }
   .landing[data-reveal-motion="on"] [data-scroll-reveal] {
-    --reveal-duration: 880ms;
-    --reveal-ease: cubic-bezier(.22, 1, .36, 1);
+    --reveal-duration: var(--motion-section, 750ms);
+    --reveal-ease: var(--motion-ease, cubic-bezier(.22, 1, .36, 1));
     --reveal-delay: 0ms;
     --reveal-distance: 46px;
   }
@@ -399,22 +399,22 @@ html:has(.landing[data-reveal-motion="on"]) { scroll-behavior: smooth; }
     animation: none;
   }
   .landing[data-reveal-motion="on"] [data-scroll-reveal="hero"][data-reveal-state="shown"] > * {
-    animation: landing-reveal-fade 740ms var(--reveal-ease) var(--hero-delay, 0ms) backwards,
-      landing-reveal-rise 900ms var(--reveal-ease) var(--hero-delay, 0ms) backwards;
+    animation: landing-reveal-fade var(--motion-section, 750ms) var(--reveal-ease) var(--hero-delay, 0ms) backwards,
+      landing-reveal-rise var(--motion-hero, 1000ms) var(--reveal-ease) var(--hero-delay, 0ms) backwards;
   }
   .landing-hero-copy > h1 { --hero-delay: 90ms; }
   .landing-hero-copy > p { --hero-delay: 180ms; }
   .landing-hero-copy > .landing-cta { --hero-delay: 270ms; }
   .landing[data-reveal-motion="on"] [data-scroll-reveal="preview"][data-reveal-state="shown"] > .lp-window {
-    animation: lp-preview-enter 1050ms var(--reveal-ease) backwards;
+    animation: lp-preview-enter var(--motion-hero, 1000ms) var(--reveal-ease) backwards;
   }
   .landing[data-reveal-motion="on"] .landing-preview[data-reveal-state="shown"] .lp-chart-trace {
     stroke-dasharray: 1;
-    animation: lp-chart-draw 1300ms ease-out 300ms backwards;
+    animation: lp-chart-draw var(--motion-hero, 1000ms) var(--reveal-ease) 220ms backwards;
   }
   .landing[data-reveal-motion="on"] .landing-preview[data-reveal-state="shown"] .lp-bar > i > span {
     transform-origin: left;
-    animation: lp-bar-grow 950ms var(--reveal-ease) 320ms backwards;
+    animation: lp-bar-grow var(--motion-section, 750ms) var(--reveal-ease) 220ms backwards;
   }
   .landing-section-head { --reveal-distance: 34px; }
   .landing-feature-grid > [data-scroll-reveal]:nth-child(even),

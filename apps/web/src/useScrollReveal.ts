@@ -15,14 +15,14 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>, mode: Parti
     const measure = (initial = false) => {
       const top = landing.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
       const bottom = window.innerHeight;
-      for (const element of elements) {
-        const rect = element.getBoundingClientRect();
+      const measurements = elements.map(element => ({ element, rect: element.getBoundingClientRect(), focused: element.matches(":focus-within") }));
+      for (const {element, rect, focused} of measurements) {
         const visible = Math.max(0, Math.min(rect.bottom, bottom) - Math.max(rect.top, top));
-        if (rect.bottom <= 0 || rect.top >= bottom) {
-          element.dataset.revealState = "waiting";
-        } else if (initial || visible >= Math.min(100, rect.height * 0.23) || element.matches(":focus-within")) {
-          element.dataset.revealState = "shown";
-        }
+        let state = element.dataset.revealState;
+        if (focused) state = "shown";
+        else if (rect.bottom <= 0 || rect.top >= bottom) state = "waiting";
+        else if (initial || visible >= Math.min(100, rect.height * 0.23)) state = "shown";
+        if (state && element.dataset.revealState !== state) element.dataset.revealState = state;
       }
     };
     const schedule = () => {

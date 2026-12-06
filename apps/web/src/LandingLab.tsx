@@ -36,9 +36,9 @@ export function PriorityLab() {
         </div>
         <div className="lab-output">
           <span className="lab-label">CALCULATED PRIORITY</span>
-          <div className="lab-priority" data-priority={result} role="status"><strong>{result}</strong><span>{priorityNames[result]}</span></div>
+          <div className="lab-priority" data-priority={result} role="status"><strong key={result}>{result}</strong><span>{priorityNames[result]}</span></div>
           <table className="lab-matrix"><caption>ResolveIT priority matrix</caption><thead><tr><th scope="col">Impact / Urgency</th>{levels.map(level=><th scope="col" key={level}>{levelName(level)}</th>)}</tr></thead><tbody>{levels.map(row=><tr key={row}><th scope="row">{levelName(row)}</th>{levels.map(col=><td key={col} data-selected={row===impact&&col===urgency} aria-label={priority(row,col)+(row===impact&&col===urgency?", selected":"")}>{priority(row,col)}</td>)}</tr>)}</tbody></table>
-          <div className="lab-result" role="status">{submitted ? <><CheckCircle2 size={20} aria-hidden="true"/><div><strong>Simulated ticket created</strong><p>{sample.subject} · {result} {priorityNames[result]} · Open. No real ticket was created.</p></div></> : <><Ticket size={20} aria-hidden="true"/><div><strong>Ready to simulate</strong><p>Adjust impact and urgency, then simulate submission to see the result.</p></div></>}</div>
+          <div className="lab-result" data-submitted={submitted} role="status">{submitted ? <><CheckCircle2 size={20} aria-hidden="true"/><div><strong>Simulated ticket created</strong><p>{sample.subject} · {result} {priorityNames[result]} · Open. No real ticket was created.</p></div></> : <><Ticket size={20} aria-hidden="true"/><div><strong>Ready to simulate</strong><p>Adjust impact and urgency, then simulate submission to see the result.</p></div></>}</div>
         </div>
       </div>
       {submitted && <WorkflowSandbox subject={sample.subject} key={scenario + ":" + impact + ":" + urgency} />}
@@ -76,7 +76,7 @@ function WorkflowSandbox({ subject }: { subject: string }) {
     <div className="workflow-grid">
       <div className="workflow-controls">
         <fieldset><legend>Act as</legend><div className="workflow-roles">{actorLabels.map((label,index)=><button type="button" key={label} aria-pressed={actorIndex===index} onClick={()=>setActorIndex(index)}>{label}</button>)}</div></fieldset>
-        <div className="workflow-ticket"><strong>{subject}</strong><div><span>Current status</span><strong role="status" className="workflow-status">{statusNames[ticket.status]}</strong></div><div><span>Assignee</span><strong>{ticket.assigneeId ? "Demo technician" : "Unassigned"}</strong></div></div>
+        <div className="workflow-ticket"><strong>{subject}</strong><div><span>Current status</span><strong key={ticket.status} role="status" className="workflow-status" data-status={ticket.status}>{statusNames[ticket.status]}</strong></div><div><span>Assignee</span><strong>{ticket.assigneeId ? "Demo technician" : "Unassigned"}</strong></div></div>
         <div className="workflow-actions">{canAssign && <button type="button" className="primary" onClick={assign}>Assign technician</button>}{allowed.map(next=><button type="button" key={next} className={next==="IN_PROGRESS"||next==="RESOLVED"||next==="CLOSED"?"primary":""} onClick={()=>advance(next)}>{next==="IN_PROGRESS"?"Start work":next==="PENDING"?"Mark pending":next==="RESOLVED"?"Mark resolved":"Close ticket"}</button>)}{!canAssign && !allowed.length && <p>{ticket.status==="CLOSED"?"This ticket is closed. Restart to explore another path.":!ticket.assigneeId?"Assign the ticket as administrator before starting work.":"No status transitions are permitted for this role at this stage. Try switching roles."}</p>}</div>
       </div>
       <div className="workflow-history"><h4>Activity history</h4><ol aria-live="polite">{events.map((event,index)=><li key={index}><span>{String(index+1).padStart(2,"0")}</span><div>{event}</div></li>)}</ol><p>Illustrative activity only. No API requests or database writes.</p></div>

@@ -58,6 +58,7 @@ import "./styles/theme.css";
 import "./styles/auth.css";
 import "./styles/landing.css";
 import "./styles/workspace.css";
+import "./styles/cinematic.css";
 import { initializeTheme, ThemeToggle } from "./theme";
 
 initializeTheme();

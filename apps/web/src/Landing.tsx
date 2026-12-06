@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { useScrollReveal } from "./useScrollReveal";
 import { useScrollProgress } from "./useScrollProgress";
@@ -11,6 +11,7 @@ import {
 import { Brand, type User } from "./lib";
 import { ThemeToggle } from "./theme";
 import { PriorityLab, LandingFAQ, DeveloperProfiles, ClientInquiry } from "./LandingLab";
+import { LandingJourney } from "./LandingJourney";
 
 const features = [
   { icon: Ticket, title: "Every ticket, accounted for", text: "Track requests from submission to closure. Prioritize incidents, assign technicians and keep conversations in context." },
@@ -69,7 +70,7 @@ function ProductPreview() {
     <figure id="product-preview" className="landing-preview" data-scroll-reveal="preview">
       <div className="lp-tour-bar">
         <div className="lp-tour-label"><span className="lp-live-dot" /><div><strong>Explore the product</strong><small>Switch views, search records and open a sample ticket.</small></div></div>
-        <div className="lp-tour-switch" role="group" aria-label="Product preview view">
+        <div className="lp-tour-switch" role="group" aria-label="Product preview view" data-view={mode}>
           {previewModes.map(({ id, label, icon: Icon }) => (
             <button type="button" key={id} aria-pressed={mode === id} aria-controls="lp-preview-content" onClick={() => switchPreview(id)}>
               <Icon aria-hidden="true" />{label}
@@ -134,7 +135,7 @@ function ProductPreview() {
                 </div>)}
                 {visibleTickets.length === 0 && <p className="lp-preview-empty">No matching sample tickets. Try another search or status.</p>}
               </div>
-              {ticketDetail && visibleTickets.includes(ticketDetail) && <section className="lp-ticket-inspector" aria-label="Sample ticket details">
+              {ticketDetail && visibleTickets.includes(ticketDetail) && <section key={ticketDetail.reference} className="lp-ticket-inspector" aria-label="Sample ticket details">
                 <div className="lp-inspector-head"><div><code>{ticketDetail.reference}</code><h3>{ticketDetail.subject}</h3></div><button type="button" onClick={()=>setSelectedTicket(null)}>Close details</button></div>
                 <dl><div><dt>Status</dt><dd>{ticketDetail.status}</dd></div><div><dt>Priority</dt><dd>{ticketDetail.priority}</dd></div><div><dt>Category</dt><dd>{ticketDetail.category}</dd></div><div><dt>Assignee</dt><dd>{ticketDetail.person}</dd></div></dl>
                 <p>{ticketDetail.reference==="RIT-000128"?"The VPN connection drops intermittently. A technician is reviewing connection logs.":ticketDetail.reference==="RIT-000127"?"The requester needs help accessing their account. This example is waiting for assignment.":"Email synchronization was restored after troubleshooting. The example is marked resolved."}</p>
@@ -193,11 +194,20 @@ const incidentScenes = [
 
 function IncidentStory() {
   const [step, setStep] = useState(0);
+  function moveLight(event: ReactPointerEvent<HTMLDivElement>) {
+    const el = event.currentTarget;
+    if (event.pointerType === "touch" || el.closest(".landing")?.getAttribute("data-reveal-motion") !== "on") return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--hero-x", ((event.clientX - rect.left) / rect.width * 100).toFixed(1) + "%");
+    el.style.setProperty("--hero-y", ((event.clientY - rect.top) / rect.height * 100).toFixed(1) + "%");
+    el.style.setProperty("--depth-x", ((event.clientX - rect.left) / rect.width * 12 - 6).toFixed(1) + "px");
+    el.style.setProperty("--depth-y", ((event.clientY - rect.top) / rect.height * 12 - 6).toFixed(1) + "px");
+  }
   const scene = incidentScenes[step];
   const SceneIcon = scene.icon;
   return <div className="signature-scene" data-scroll-reveal="preview">
-    <div className="signature-scene-frame">
-      <div className="signature-scene-grid" aria-hidden="true" />
+    <div className="signature-scene-frame" onPointerMove={moveLight} onPointerLeave={event=>{for (const key of ["--hero-x","--hero-y","--depth-x","--depth-y"]) event.currentTarget.style.removeProperty(key);}}>
+      <div className="signature-scene-grid" aria-hidden="true" /><div className="cinematic-depth" aria-hidden="true"><i/><i/><i/></div>
       <div className="signature-scene-top"><span><Activity size={18} aria-hidden="true" /> A REQUEST IN MOTION</span><span className="signature-example">INTERACTIVE DEMO</span></div><div className="signature-scene-intro"><strong>One ticket. A clear path forward.</strong><span>Choose a stage to see what happens next.</span></div>
 
       <div className="signature-story-progress" aria-hidden="true">{lifecycle.map(({title}, index) => <span key={title} data-complete={index <= step}/>)}</div>
@@ -205,7 +215,7 @@ function IncidentStory() {
         <div className="signature-ticket-head"><span>RIT-000128</span><span className="signature-ticket-priority">P2 High</span></div>
         <h2>VPN connection issue</h2>
         <p>Network &amp; VPN</p>
-        <div className="signature-status" data-status={scene.status}><SceneIcon size={15} aria-hidden="true" />{scene.status}</div>
+        <div key={scene.status} className="signature-status" data-status={scene.status}><SceneIcon size={15} aria-hidden="true" />{scene.status}</div>
         <div className="signature-message" key={step}>
           <div className="signature-person"><span>{scene.initials}</span><div><strong>{scene.person}</strong><small>{scene.label}</small></div><MessageSquare size={16} aria-hidden="true" /></div>
           <p>{scene.message}</p>
@@ -289,16 +299,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
           <div className="landing-feature-grid flagship-capabilities">{features.map(({ icon: Icon, title, text }, i) => <article className="landing-feature" data-scroll-reveal="card" key={title}><div className="landing-feature-copy"><div className="signature-feature-index"><span>0{i + 1}</span><div className="landing-icon"><Icon aria-hidden="true" /></div></div><h3>{title}</h3><p>{text}</p></div><div className="signature-feature-stage"><CapabilityVisual index={i}/></div><Link className="feature-action" to={featureActions[i].href}>{featureActions[i].label}<ArrowRight size={16} aria-hidden="true"/></Link></article>)}</div>
           <p className="site-caption">Illustrative feature previews · Example records</p>
         </section>
-        <section id="how-it-works" className="landing-section landing-wrap">
-          <div className="landing-section-head flagship-section-head" data-scroll-reveal=""><span className="landing-kicker">03 / THE WORKFLOW</span><h2>From report to resolution.</h2><p>Every stage has a clear next step, with the context your support team needs.</p></div>
-          <div className="landing-lifecycle">
-            {lifecycle.map(({ icon: Icon, number, title, text, detail }) => <article className="landing-lifecycle-step" key={number} data-scroll-reveal="card">
-              <div className="lifecycle-step-top"><span>{number}</span><Icon aria-hidden="true" /></div>
-              <h3>{title}</h3><p>{text}</p>
-              <div className="lifecycle-event"><span className="lp-live-dot" />{detail}</div>
-            </article>)}
-          </div>
-        </section>
+        <LandingJourney />
         <PriorityLab />
         <section id="teams" className="landing-section landing-wrap">
           <div className="landing-section-head" data-scroll-reveal=""><span className="landing-kicker">05 / THE PEOPLE</span><h2>One workspace. Three perspectives.</h2><p>Keep everyone connected through the same support lifecycle.</p></div>
