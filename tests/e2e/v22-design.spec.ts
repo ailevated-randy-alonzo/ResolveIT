@@ -613,3 +613,45 @@ test("ticket workspace supports compact density and independently removable URL 
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
+
+
+test("complete workspace: guided request and live knowledge preview do not save records",async({page})=>{
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("admin@resolveit.example");
+  await page.getByLabel("Password",{exact:true}).fill(process.env.DEMO_PASSWORD!);
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Service overview"})).toBeVisible();
+  await page.goto("/app/tickets/new");
+  await expect(page.getByRole("complementary",{name:"Ticket submission guidance"})).toBeVisible();
+  await page.getByLabel("Impact",{exact:true}).selectOption("HIGH");
+  await page.getByLabel("Urgency",{exact:true}).selectOption("HIGH");
+  await expect(page.locator(".priority-preview")).toContainText("P1 Critical");
+  await page.goto("/app/knowledge/new");
+  await page.getByLabel("Article body").fill("## Symptoms\nSample issue\n## Troubleshooting steps\n1. Check the connection");
+  const preview=page.locator(".editor-preview");
+  await expect(preview.getByRole("heading",{name:"Symptoms"})).toBeVisible();
+  await expect(preview.getByText("Check the connection")).toBeVisible();
+  await page.goto("/app/knowledge");
+  await expect(page.locator(".article-card").first()).toBeVisible();
+  await page.locator(".article-card").first().click();
+  const outline=page.getByRole("navigation",{name:"In this article"});
+  await expect(outline).toBeVisible();
+  await outline.getByRole("button").first().click();
+  await expect(page.locator(".knowledge-reader .article-prose :focus")).toBeVisible();
+  for(const route of ["/app/admin/users","/app/admin/categories","/app/admin/audit","/app/notifications","/app/settings"]){
+    await page.goto(route);
+    await expect(page.locator("#content h1")).toBeVisible();
+    for(const width of [390,768,1440]){
+      await page.setViewportSize({width,height:900});
+      await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+  }
+});
+test("authentication offers requester context and return link",async({page})=>{
+  await page.goto("/register");
+  await expect(page.getByText("New accounts are registered as requesters.",{exact:false})).toBeVisible();
+  await page.getByRole("button",{name:"Show password"}).click();
+  await expect(page.getByRole("button",{name:"Hide password"})).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("link",{name:"Back to ResolveIT",exact:true}).click();
+  await expect(page).toHaveURL(/\/$/);
+});

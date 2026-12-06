@@ -134,3 +134,11 @@ h1, h2, h3 { text-wrap: balance; }
   .auth-form { padding-inline: 12px; }
   .auth-inner { padding: 20px 16px; }
 }
+
+/* Authentication: straightforward account context and a clear way back. */
+.auth-inner h1 { font-weight:770; }
+.auth-inner .primary.wide,.auth-inner label { font-weight:700; }
+.auth-access-note { display:flex; align-items:flex-start; gap:8px; border:1px solid var(--primary-border); background:var(--primary-soft); border-radius:7px; color:var(--text-primary); font-size:12px; line-height:1.55; padding:10px; margin-bottom:15px; }
+.auth-access-note svg { color:var(--primary); flex:none; }
+.auth-return { display:flex; align-items:center; justify-content:center; gap:7px; color:var(--secondary); font-size:13px; font-weight:650; min-height:40px; margin-top:6px; }
+.auth-return:hover { color:var(--primary); }
