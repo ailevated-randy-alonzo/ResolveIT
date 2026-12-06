@@ -522,3 +522,34 @@ test("precision V2 editorial sections retain useful links and responsive layout"
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
+
+
+test("portfolio case study and private inquiry draft are functional", async({page,context})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "ResolveIT | IT Service Desk & Ticket Management");
+  const study=page.locator("#case-study");
+  await expect(study.getByRole("list",{name:"Application architecture"}).getByRole("listitem")).toHaveCount(3);
+  await expect(study.getByRole("link",{name:"View source repository"})).toHaveAttribute("href","https://github.com/ailevated-randy-alonzo/ResolveIT");
+  await study.getByRole("link",{name:"Discuss your project"}).click();
+  const contact=page.locator("#contact");
+  await contact.getByText("Prepare your project brief",{exact:true}).click();
+  await contact.getByLabel("Project type").selectOption("Internal business tool");
+  await contact.getByLabel("What would you like to improve?").fill("Reduce manual request tracking");
+  await contact.getByLabel("Who will use it?").fill("IT team");
+  const preview=contact.getByLabel("Message preview");
+  await expect(preview).toHaveValue(/Project type: Internal business tool/);
+  await expect(preview).toHaveValue(/Reduce manual request tracking/);
+  await expect(preview).toHaveValue(/Intended users: IT team/);
+  await context.grantPermissions(["clipboard-read","clipboard-write"]);
+  await contact.getByRole("button",{name:"Copy project brief"}).click();
+  await expect(contact.getByRole("status")).toContainText("Copied.");
+  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toContain("Reduce manual request tracking");
+  await page.reload();
+  await contact.getByText("Prepare your project brief",{exact:true}).click();
+  await expect(contact.getByLabel("What would you like to improve?")).toHaveValue("");
+  for(const width of [320,390,768,1024,1440]) {
+    await page.setViewportSize({width,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});

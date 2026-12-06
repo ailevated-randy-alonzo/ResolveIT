@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ArrowUpRight, BookOpen, Cloud, Github, Linkedin, RotateCcw, Search, Ticket, ChevronDown, CheckCircle2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowUpRight, BookOpen, Cloud, Github, Linkedin, RotateCcw, Search, Ticket, ChevronDown, CheckCircle2, Copy } from "lucide-react";
 import { levels, priority, priorityNames, transitions, statusNames, type Level, type Status, type Actor, type TicketAccess } from "../../../packages/shared/src/domain";
 
 const examples = [
@@ -141,25 +141,71 @@ export function DeveloperProfiles() {
 /** Direct client inquiries use the developer's supplied public profile.
  * This is a contact route, not a form that pretends to submit a message. */
 export function ClientInquiry() {
+  const [topic, setTopic] = useState("Custom web application");
+  const [goal, setGoal] = useState("");
+  const [audience, setAudience] = useState("");
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
+  const preview = useRef<HTMLTextAreaElement>(null);
+  const brief = [
+    "Hi Randy, I explored ResolveIT and would like to discuss a project.",
+    "",
+    "Project type: " + topic,
+    "Goal: " + (goal.trim() || "[Describe the workflow or problem]"),
+    "Intended users: " + (audience.trim() || "[Who will use the solution?]"),
+    "",
+    "Could we discuss the scope and next steps?"
+  ].join("\n");
+  async function copyBrief() {
+    try {
+      await navigator.clipboard.writeText(brief);
+      setCopyState("copied");
+    } catch {
+      preview.current?.focus();
+      preview.current?.select();
+      setCopyState("manual");
+    }
+  }
   return <section id="contact" className="landing-section landing-wrap client-section">
     <div className="client-frame" data-scroll-reveal="card">
       <div className="client-copy">
         <span className="landing-kicker">08 / WORK WITH THE DEVELOPER</span>
         <h2>Have a project in mind?</h2>
-        <p>Looking for an IT service desk, a tailored internal tool or a web application? Share your goals, the workflow you want to improve and the people who will use it. Let’s discuss the right approach.</p>
+        <p>Need a tailored internal tool, a clearer support workflow or a web application? Explore the implementation, then tell me what you want to build. We can discuss the scope and the right technical approach.</p>
         <div className="client-actions">
           <a className="button primary" href="https://www.linkedin.com/in/randy-m-alonzo/" target="_blank" rel="noopener noreferrer"><Linkedin size={18} aria-hidden="true"/> Connect on LinkedIn <ArrowUpRight size={16} aria-hidden="true"/></a>
           <a className="button client-secondary" href="https://github.com/ailevated-randy-alonzo" target="_blank" rel="noopener noreferrer"><Github size={18} aria-hidden="true"/> View my projects <ArrowUpRight size={16} aria-hidden="true"/></a>
         </div>
-        <span className="client-note">Open LinkedIn to connect and send a project inquiry. No details are collected on this page.</span>
+        <span className="client-note">Connect directly on LinkedIn, or prepare a short project brief below. No automatic message is sent.</span>
       </div>
       <div className="client-profile">
         <div className="client-identity"><span className="client-avatar" aria-hidden="true">RA</span><div><strong>Randy M. Alonzo</strong><span>Developer of ResolveIT</span></div></div>
         <div className="client-divider"/>
         <span className="client-label">Topics we can discuss</span>
         <ul><li><CheckCircle2 size={18} aria-hidden="true"/> Custom web applications</li><li><CheckCircle2 size={18} aria-hidden="true"/> IT service desk workflows</li><li><CheckCircle2 size={18} aria-hidden="true"/> Product UI and user experience</li></ul>
-        <a href="#simulation" className="client-demo-link">See the interactive product demo <ArrowUpRight size={15} aria-hidden="true"/></a>
+        <a href="#case-study" className="client-demo-link">Read the project case study <ArrowUpRight size={15} aria-hidden="true"/></a><a href="https://builder.aws.com/community/@ranbyruz" className="client-demo-link" target="_blank" rel="noopener noreferrer"><Cloud size={16} aria-hidden="true"/> AWS Builder Center <ArrowUpRight size={15} aria-hidden="true"/></a>
       </div>
     </div>
+    <details className="brief-builder">
+      <summary><span><strong>Prepare your project brief</strong><small>Optional · Copy a ready-to-send LinkedIn message</small></span><ChevronDown size={19} aria-hidden="true"/></summary>
+      <div className="brief-layout">
+        <div className="brief-fields">
+          <label htmlFor="brief-topic">Project type</label>
+          <select id="brief-topic" value={topic} onChange={e=>{setTopic(e.target.value);setCopyState("idle");}}>
+            {["Custom web application","IT service desk workflow","UI/UX redesign","Internal business tool","Other project"].map(option=><option key={option}>{option}</option>)}
+          </select>
+          <label htmlFor="brief-goal">What would you like to improve?</label>
+          <textarea id="brief-goal" rows={3} maxLength={500} value={goal} placeholder="Describe the problem or desired outcome" onChange={e=>{setGoal(e.target.value);setCopyState("idle");}}/>
+          <label htmlFor="brief-audience">Who will use it?</label>
+          <input id="brief-audience" maxLength={160} value={audience} placeholder="e.g. An internal IT support team" onChange={e=>{setAudience(e.target.value);setCopyState("idle");}}/>
+          <p className="brief-privacy">Draft stays in this page's memory until reload. Avoid credentials, personal records and confidential business details.</p>
+        </div>
+        <div className="brief-preview">
+          <label htmlFor="brief-message">Message preview</label>
+          <textarea id="brief-message" ref={preview} rows={8} readOnly value={brief}/>
+          <div className="brief-actions"><button type="button" className="primary" onClick={()=>void copyBrief()}><Copy size={16} aria-hidden="true"/> Copy project brief</button><a className="button client-secondary" href="https://www.linkedin.com/in/randy-m-alonzo/" target="_blank" rel="noopener noreferrer">Open LinkedIn <ArrowUpRight size={15} aria-hidden="true"/></a></div>
+          <p role="status" className="brief-feedback">{copyState==="copied"?"Copied. Paste the brief into your LinkedIn message.":copyState==="manual"?"The draft is selected. Use your device's copy command, then paste it into LinkedIn.":"Nothing is sent until you send your own message on LinkedIn."}</p>
+        </div>
+      </div>
+    </details>
   </section>;
 }

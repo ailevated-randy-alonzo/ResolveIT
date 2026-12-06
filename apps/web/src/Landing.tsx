@@ -12,6 +12,7 @@ import { Brand, type User } from "./lib";
 import { ThemeToggle } from "./theme";
 import { PriorityLab, LandingFAQ, DeveloperProfiles, ClientInquiry } from "./LandingLab";
 import { LandingJourney } from "./LandingJourney";
+import { LandingCaseStudy } from "./LandingCaseStudy";
 import { MotionMetric, useNavigationIndicator } from "./LandingMotion";
 
 const features = [
@@ -281,7 +282,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
               <div className="landing-cta"><Link className="button primary" to={destination}>{signedIn ? "Open workspace" : "Access workspace"}<ArrowRight aria-hidden="true" /></Link><a className="button landing-secondary" href="#simulation">Try the demo<ArrowDown aria-hidden="true" /></a></div>
               <nav className="landing-quick-actions" aria-label="Quick workspace actions"><Link to={signedIn ? "/app/tickets/new" : "/register"}><Ticket aria-hidden="true"/>{signedIn ? "Submit a request" : "Create account"} <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/tickets" : "/login"}><Ticket aria-hidden="true"/> Track requests <ArrowUpRight aria-hidden="true"/></Link><Link to={signedIn ? "/app/knowledge" : "/login"}><BookOpen aria-hidden="true"/> Find answers <ArrowUpRight aria-hidden="true"/></Link></nav>
               <div className="landing-hero-tools">
-                <a className="landing-project-link" href="#contact">Interested in this project? <ArrowUpRight size={14} aria-hidden="true" /></a>
+                <a className="landing-project-link" href="#case-study">Explore the engineering <ArrowUpRight size={14} aria-hidden="true" /></a>
                 <button className="landing-motion-toggle" type="button" aria-pressed={particleMotion === "on"} onClick={() => changeParticleMotion(particleMotion === "on" ? "system" : "on")}><Sparkles size={15} aria-hidden="true" />{particleMotion === "on" ? "Effects enabled" : "Enable interactive effects"}</button>
               </div>
             </div>
@@ -316,6 +317,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
           </div>
         </section>
         <LandingFAQ />
+        <LandingCaseStudy />
         <ClientInquiry />
         <section className="landing-wrap landing-bottom" data-scroll-reveal="closing"><div><span className="landing-kicker"><CheckCheck aria-hidden="true"/> BUILT FOR IT SUPPORT</span><h2>Make support feel effortless.</h2><p>Report. Resolve. Restore. A focused workspace for the people who keep IT running.</p></div><div className="flagship-closing-actions"><Link className="button primary" to={signedIn ? destination : "/register"}>{signedIn ? "Open workspace" : "Create an account"}<ArrowRight aria-hidden="true" /></Link><a href="#simulation" className="flagship-closing-link">Try the demo first <ArrowUpRight size={15} aria-hidden="true"/></a></div></section>
       </main>
@@ -336,6 +338,7 @@ export default function Landing({ signedIn, role }: { signedIn: boolean; role?: 
               <a href="#how-it-works">How it works</a>
               <a href="#simulation">Interactive simulation</a>
               <a href="#faq">Frequently asked questions</a>
+              <a href="#case-study">Project case study</a>
               <a href="#contact">Project inquiries</a>
             </nav>
             <nav className="footer-links" aria-label="Footer workspace">
